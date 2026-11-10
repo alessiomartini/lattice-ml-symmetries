@@ -2,8 +2,6 @@
 # scegliere un reticolo quadrato con condizioni periodiche significa studiare un reticolo su un toro S'*S'
 
 import numpy as np
-import matplotlib.pyplot as plt
-
 
 def energy(spins, J):
     # spins e' un array LxL filled by +-1 e rappresenta la configurazione del sistema
@@ -37,7 +35,6 @@ def energy(spins, J):
 
     return E / 2.0  # divido per due perche' ho contato ogni coppia di spin due volte
 
-
 def energy_density(spins, J):
     # calcolo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
     # ogni link ci dice l'energia, quindi dobbiamo definirla sul reticolo "reciproco" (non son sicuro che sia il termine corretto)
@@ -57,7 +54,6 @@ def energy_density(spins, J):
 
     return links  # restituisco l'array dei link con le energie
 
-
 def energy_density_average(spins, J):
     # si puo fare in due modi: o calcolo l'energia totale e la divido per il numero di siti, oppure calcolo l'energia per sito e poi faccio la media. Qui faccio il primo metodo.
     # calcolo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
@@ -67,82 +63,36 @@ def energy_density_average(spins, J):
     E = energy(spins, J)
     return E / (L**2)  # divido per il numero di siti nel reticolo
 
-
-def visualization_configuration(spins):
-    # visualizzo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
-    # faccio un reticolo grande il doppio cosi sul sottoreticolo quadrato ogni 2 punti metto spin, mentre nei punti intermedi metto l'energia dei link
+def delta_energy(spins, i, j, J):
+    # calcolo la variazione di energia quando cambio lo spin in posizione (i, j)
     L = spins.shape[0]
+    delta_E = 0 # deve essere: E(dopo il flip) - E(prima del flip)
+    for k in range(4):  # 4 primi vicini
+        if k == 0:
+            ni, nj = (i - 1) % L, j # sinistra
+        elif k == 1:
+            ni, nj = (i + 1) % L, j # destra
+        elif k == 2:
+            ni, nj = i, (j - 1) % L # sopra
+        else:
+            ni, nj = i, (j + 1) % L # sotto
+        delta_E += +2 * J * spins[i, j] * spins[ni, nj] # se erano allineati, ora non lo sono, quindi s*s da' -1, e il contributo al deltaE e' positivo: giusto
+    return delta_E
 
-    # Create (x, y) coordinates for every lattice site
-    x, y = np.meshgrid(np.arange(L), np.arange(L))
-
-    fig,ax = plt.subplots(figsize=(6, 6))
-
-    # 1. Draw the underlying lattice grid lines (bonds)
-    ax.set_xticks(np.arange(L))
-    ax.set_yticks(np.arange(L))
-    ax.grid(True, color='lightgray', linestyle='-', zorder=1)
-
-    # 2. Plot the sites on top (zorder=2 puts them above the lines)
-    ax.scatter(
-        x, y,
-        c=spins,           # Color by spin value (-1 or +1)
-        cmap='coolwarm',     # Blue for -1, Red for +1
-        zorder=2
-    )
-
-    # Add padding around the edges and keep squares proportional
-    ax.set_xlim(-0.5, L - 0.5)
-    ax.set_ylim(-0.5, L - 0.5)
-    ax.set_aspect('equal')
-    ax.tick_params(bottom=False, left=False, labelbottom=False, labelleft=False)
-
-    plt.show()
-
-def visualization_energy(spins, J):
-    # visualizzo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
-    # faccio un reticolo grande il doppio cosi sul sottoreticolo quadrato ogni 2 punti metto spin, mentre nei punti intermedi metto l'energia dei link
+def metropolis_sweep_once(spins, beta, J, rng):
+    # tentativo sceglie un sito a caso e accetta il flip con probabilità min(1, e^(−βΔE)). Per i numeri casuali usa rng = np.random.default_rng(seed): con un seed fisso i risultati sono riproducibili.
     L = spins.shape[0]
-    links = energy_density(spins, J)  # calcolo l'energia per link del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
+    i, j = rng.integers(0, L, size=2)
+    delta_E = delta_energy(spins, i, j, J)
+    if delta_E <= 0 or rng.random() < np.exp(-beta * delta_E):
+        spins[i, j] *= -1  # flip the spin at (i, j)
 
-    # Create (x, y) coordinates for every lattice site
-    x, y = np.meshgrid(np.arange(L), np.arange(L))
+    return spins  # return the updated spins after one Metropolis sweep
 
-    fig, ax = plt.subplots(figsize=(6, 6))
-
-    # 1. Draw the underlying lattice grid lines (bonds)
-    ax.set_xticks(np.arange(L))
-    ax.set_yticks(np.arange(L))
-    ax.grid(True, color='lightgray', linestyle='-', zorder=1)
-
-    # 2. Link orizzontali e verticali nei punti intermedi (zorder=2)
-    # Nota: se links[:, :, 0] è verticale e links[:, :, 1] orizzontale, inverti i due indici
-    sc = ax.scatter(
-        x + 0.5, y,
-        c=links[:, :, 0],
-        cmap='RdYlGn_r', vmin=-abs(J), vmax=abs(J),
-        marker='s', s=120, zorder=2
-    )
-    ax.scatter(
-        x, y + 0.5,
-        c=links[:, :, 1],
-        cmap='RdYlGn_r', vmin=-abs(J), vmax=abs(J),
-        marker='s', s=120, zorder=2
-    )
-
-    # 3. Plot the sites on top (zorder=2 puts them above the lines)
-    ax.scatter(
-        x, y,
-        c=spins,           # Color by spin value (-1 or +1)
-        cmap='coolwarm',     # Blue for -1, Red for +1
-        zorder=2
-    )
-
-    # Barra dei colori per l'energia dei link e limiti del grafico
-    plt.colorbar(sc, ax=ax, label="Energia Link")
-    ax.set_xlim(-0.5, L)
-    ax.set_ylim(-0.5, L)
-    ax.set_aspect('equal')
-    ax.tick_params(bottom=False, left=False, labelbottom=False, labelleft=False)
-
-    plt.show()
+def metropolis_sweep(spins, beta, J, rng):
+    # N tentativi. Ogni tentativo sceglie un sito a caso e accetta il flip con probabilità min(1, e^(−βΔE)). Per i numeri casuali usa rng = np.random.default_rng(seed): con un seed fisso i risultati sono riproducibili.
+    # Un Sweep (passo Monte Carlo) completo consiste nel ripetere questi passaggi \(L \times L\) volte, in modo che in media ogni spin del reticolo abbia avuto la possibilità di aggiornarsi una volta. QUESTO SERVE A RENDERE I RISULTATI INDIPENDENTI DALLA DIMENSIONE DEL RETICOLO - viene chiamato Monte Carlo Step o MCS
+    L = spins.shape[0]
+    for _ in range(L**2):
+        spins =metropolis_sweep_once(spins, beta, J, rng)
+    return spins

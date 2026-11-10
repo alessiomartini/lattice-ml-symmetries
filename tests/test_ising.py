@@ -2,7 +2,7 @@
 import numpy as np
 
 # from src.ising import energy
-from lattice_ml_symmetries.ising import energy, energy_density
+from lattice_ml_symmetries.ising import *
 
 # creo una configurazione di spin semplice per testare la funzione
 
@@ -78,3 +78,17 @@ def test_domain_wall_enclosing():
     E = energy(spins, J)
     print("Energia del sistema con J=1:", E)
     assert E == -2 * J * L**2 + (2 * J) * (2 * L)
+
+def test_delta_energy():
+    # test della funzione delta_energy - faccio 10 test random
+    N_test = 10
+    for _ in range(N_test):
+        spins = np.random.choice([-1, 1], size=(L, L))
+
+        spins_mod = spins.copy()
+        i, j = np.random.randint(0, L, size=2)
+
+        spins_mod[i, j] *= -1  # flip the spin at (i, j)
+        delta_E = energy(spins_mod, J) - energy(spins, J)
+
+        assert delta_E == delta_energy(spins, i, j, J)
