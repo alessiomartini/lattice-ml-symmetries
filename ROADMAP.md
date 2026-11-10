@@ -9,7 +9,8 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [x] Repo su GitHub con primo commit
 
 ## Tappa 1: Ising 2D + ML (12-19 nov)
-- [ ] Metropolis con ΔE locale
+- [x] Metropolis con ΔE locale
+- [ ] Termalizzazione: E e M per sweep, scegliere quanti sweep scartare
 - [ ] Energia, magnetizzazione, calore specifico, suscettività vs T e L (figure)
 - [ ] Verifica: T_c di Onsager ≈ 2.269
 - [ ] Algoritmo di Wolff vicino a T_c
