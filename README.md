@@ -4,9 +4,41 @@ Simulazioni Monte Carlo di modelli su reticolo (Ising 2D, poi teoria di gauge Z�
 
 ## Come si usa
 
+Tutti i comandi si danno in un terminale (PowerShell o il terminale di VS Code, `` Ctrl+` ``) **dentro la cartella del progetto**.
+
 ```bash
-uv sync            # crea .venv e installa le versioni esatte di uv.lock
-uv run pytest -v   # esegue i test
+uv sync                   # una volta (e dopo ogni `uv add`): crea .venv e installa le versioni di uv.lock
+```
+
+### Notebook o linea di comando? Tutti e due, per cose diverse
+
+| Cosa vuoi fare | Dove | Come |
+|---|---|---|
+| Esplorare, provare, guardare numeri e figure | notebook (`notebooks/*.ipynb`) | in VS Code, kernel `.venv`, Shift+Invio esegue una cella |
+| Controllare che il codice sia corretto | linea di comando | `uv run pytest -v` |
+| Controllare lo stile ed errori comuni | linea di comando | `uv run ruff check .` |
+| Sistemare indentazione e spazi | linea di comando | `uv run ruff format .` |
+| Simulazioni lunghe e figure finali (dalla tappa 1) | linea di comando | `uv run python scripts/<nome>.py` |
+
+Regola: le **funzioni** stanno in `src/` (una sola copia), i **test** in `tests/`, il notebook **importa** e usa, non definisce funzioni. Se una cosa scritta nel notebook ti serve di nuovo, spostala in `src/`.
+
+### Notebook
+1. Apri `notebooks/esplora.ipynb`, in alto a destra "Select Kernel" → "Python Environments..." → `.venv`.
+2. Come prima cella, così il notebook vede subito le modifiche a `src/` senza riavviare:
+   ```python
+   %load_ext autoreload
+   %autoreload 2
+   ```
+3. Celle **Markdown** per il testo (spiegazioni, cosa ti aspetti), celle **Code** per il codice; i commenti `#` solo per note brevi sulla riga.
+4. Se qualcosa si comporta in modo strano: "Restart" del kernel e "Run All".
+
+Gli `assert` nel notebook non sono controllati da nessuno: i controlli veri vanno in `tests/`.
+
+### Prima di ogni commit
+```bash
+uv run ruff format .
+uv run ruff check .
+uv run pytest -v
 ```
 
 ## Struttura
