@@ -35,5 +35,4 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Python 3.12 invece del 3.14 di sistema, per compatibilità delle librerie. CPU: la GPU MX150 (2 GB) è troppo piccola.
 
 ## Log
-- 2026-11-10: energy_density, test con assert, visualizzazione di spin e energia dei link nel notebook.
-- 2026-11-10: setup, funzione `energy` e primi test.
+- 2026-11-10: setup; `energy`, `energy_density`, test con assert; visualizzazione di spin ed energia dei link nel notebook.
