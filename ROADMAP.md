@@ -5,8 +5,8 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 ## Tappa 0: setup
 - [x] VS Code + uv + PyTorch, progetto con layout `src/`
 - [x] Funzione `energy` (Ising 2D, condizioni periodiche)
-- [ ] Test con `assert` (oggi stampano soltanto: passano sempre)
-- [ ] Repo su GitHub con primo commit
+- [x] Test con `assert`
+- [x] Repo su GitHub con primo commit
 
 ## Tappa 1: Ising 2D + ML (12-19 nov)
 - [ ] Metropolis con ΔE locale
@@ -35,4 +35,5 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Python 3.12 invece del 3.14 di sistema, per compatibilità delle librerie. CPU: la GPU MX150 (2 GB) è troppo piccola.
 
 ## Log
+- 2026-11-10: energy_density, test con assert, visualizzazione di spin e energia dei link nel notebook.
 - 2026-11-10: setup, funzione `energy` e primi test.
