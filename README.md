@@ -9,6 +9,16 @@ uv sync            # crea .venv e installa le versioni esatte di uv.lock
 uv run pytest -v   # esegue i test
 ```
 
+## Struttura
+
+```
+src/lattice_ml_symmetries/   il pacchetto (il codice)
+    __init__.py              dice a Python che la cartella è un pacchetto
+    ising.py                 modello di Ising 2D
+tests/                       i test (fuori dal pacchetto)
+```
+Layout `src/`: il codice è un pacchetto installato in `.venv` (da `uv sync`), quindi si importa sempre allo stesso modo, da test, notebook e script: `from lattice_ml_symmetries.ising import energy`.
+
 ## Il setup, spiegato
 
 ### uv

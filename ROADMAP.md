@@ -1,0 +1,38 @@
+# Roadmap
+
+Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-simmetrie.md`. Pronto entro il 2026-12-03.
+
+## Tappa 0: setup
+- [x] VS Code + uv + PyTorch, progetto con layout `src/`
+- [x] Funzione `energy` (Ising 2D, condizioni periodiche)
+- [ ] Test con `assert` (oggi stampano soltanto: passano sempre)
+- [ ] Repo su GitHub con primo commit
+
+## Tappa 1: Ising 2D + ML (12-19 nov)
+- [ ] Metropolis con ΔE locale
+- [ ] Energia, magnetizzazione, calore specifico, suscettività vs T e L (figure)
+- [ ] Verifica: T_c di Onsager ≈ 2.269
+- [ ] Algoritmo di Wolff vicino a T_c
+- [ ] Classificatore di fase supervisionato (PyTorch)
+- [ ] PCA / autoencoder non supervisionato
+
+## Tappa 2: gauge Z₂ in 3D (20 nov - 3 dic)
+- [ ] Simulazione gauge Z₂ 3D, Wilson loop (area/perimetro)
+- [ ] Test di invarianza di gauge
+- [ ] CNN vs rete gauge-invariante (ablazione)
+
+## Consegna (3-5 dic)
+- [ ] README in inglese con figure riproducibili
+- [ ] Pagina "cosa ho imparato / cosa non ha funzionato"
+- [ ] Repo pubblico, link in CV e lettera
+
+## Idee
+- [ ] Dopo la candidatura: XY 3D e U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
+
+## Decisioni e cose provate
+- Il codice lo scrive Alessio (scopo: mostrare le sue skill); Claude spiega, rivede e scrive solo la documentazione.
+- Layout `src/` (pacchetto installabile) scelto da Alessio come buona abitudine.
+- Python 3.12 invece del 3.14 di sistema, per compatibilità delle librerie. CPU: la GPU MX150 (2 GB) è troppo piccola.
+
+## Log
+- 2026-11-10: setup, funzione `energy` e primi test.
