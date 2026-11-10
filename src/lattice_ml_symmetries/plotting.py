@@ -59,7 +59,7 @@ def visualization_energy(spins, J, ax):
     ax.figure.colorbar(rombi, ax=ax, ticks=[-abs(J), abs(J)], label="energia del link", shrink=0.8)
 
     # 2. Siti sopra i rombi: bianco = +1, nero = -1 (colori diversi da quelli dei link)
-    ax.scatter(x, y, c=spins, cmap="gray", vmin=-1, vmax=1, edgecolors="dimgray", s=60, zorder=2)
+    #ax.scatter(x, y, c=spins, cmap="gray", vmin=-1, vmax=1, edgecolors="dimgray", s=60, zorder=2)
 
     ax.set_xlim(-0.5, L + 0.5)
     ax.set_ylim(-0.5, L + 0.5)
