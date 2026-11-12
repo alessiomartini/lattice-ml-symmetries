@@ -1,5 +1,9 @@
+from pathlib import Path
+
 import numpy as np
 from matplotlib.collections import PolyCollection
+import matplotlib.animation as animation
+import matplotlib.pyplot as plt
 
 from lattice_ml_symmetries.ising import energy_density
 
@@ -17,7 +21,7 @@ def visualization_configuration(spins, ax):
     ax.grid(True, color='lightgray', linestyle='-', zorder=1)
 
     # 2. Plot the sites on top (zorder=2 puts them above the lines)
-    ax.scatter(
+    punti = ax.scatter(
         x, y,
         c=spins,           # bianco = +1, nero = -1 (come in visualization_energy)
         cmap='gray', vmin=-1, vmax=1, edgecolors='dimgray',
@@ -30,8 +34,9 @@ def visualization_configuration(spins, ax):
     ax.set_aspect('equal')
     ax.tick_params(bottom=False, left=False, labelbottom=False, labelleft=False)
     ax.invert_yaxis()  # riga 0 in alto, come in visualization_energy
+    return punti  # serve all'animazione per cambiare i colori
 
-def visualization_energy(spins, J, ax):
+def visualization_energy(spins, J, ax, colorbar=True):
     # visualizzo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
     # faccio un reticolo grande il doppio cosi sul sottoreticolo quadrato ogni 2 punti metto spin, mentre nei punti intermedi metto l'energia dei link
     L = spins.shape[0]
@@ -53,10 +58,11 @@ def visualization_energy(spins, J, ax):
             rombi.append([(j, i), (j + w, i + 0.5), (j, i + 1), (j - w, i + 0.5)])  # verticale
             energie.append(links[i, j, 1])
     rombi = PolyCollection(
-        rombi, array=np.array(energie), cmap="RdYlGn_r", clim=(-abs(J), abs(J)), edgecolor="none", zorder=1
+        rombi, array=np.array(energie), cmap=plt.get_cmap("RdYlGn_r", 2), clim=(-abs(J), abs(J)), edgecolor="none", zorder=1
     )
     ax.add_collection(rombi)
-    ax.figure.colorbar(rombi, ax=ax, ticks=[-abs(J), abs(J)], label="energia del link", shrink=0.8)
+    if colorbar:
+        ax.figure.colorbar(rombi, ax=ax, ticks=[-abs(J), abs(J)], label="energia del link", shrink=0.8)
 
     # 2. Siti sopra i rombi: bianco = +1, nero = -1 (colori diversi da quelli dei link)
     #ax.scatter(x, y, c=spins, cmap="gray", vmin=-1, vmax=1, edgecolors="dimgray", s=60, zorder=2)
@@ -66,3 +72,41 @@ def visualization_energy(spins, J, ax):
     ax.set_aspect("equal")
     ax.axis("off")
     ax.invert_yaxis()  # riga 0 in alto, come quando si stampa l'array
+    return rombi  # serve all'animazione per cambiare i colori
+
+def _salva_animazione(fig, aggiorna, n_frames, file_gif, fps):
+    # FuncAnimation chiama aggiorna(k) per ogni frame k e salva la sequenza come GIF (con Pillow)
+    ani = animation.FuncAnimation(fig, aggiorna, frames=n_frames, interval=1000 / fps)
+    ani.save(file_gif, writer="pillow", fps=fps)
+    plt.close(fig)  # libera la memoria (e non mostra la figura nel notebook)
+
+
+def save_animation_configuration(storia, percorso_file, ogni=1, fps=20):
+    """GIF degli spin nel tempo. storia: array (n_steps, L, L); salva <percorso_file>_configuration.gif.
+    ogni: usa un frame ogni `ogni` step (per storie lunghe)."""
+    storia = storia[::ogni]
+    fig, ax = plt.subplots(figsize=(6, 6))
+    punti = visualization_configuration(storia[0], ax)
+    testo = ax.set_title("step 0")
+
+    def aggiorna(k):
+        # i punti dello scatter sono nello stesso ordine di spins.ravel()
+        punti.set_array(storia[k].ravel())
+        testo.set_text(f"step {k * ogni}")
+
+    _salva_animazione(fig, aggiorna, len(storia), f"{Path(percorso_file).with_suffix('')}_configuration.gif", fps)
+
+
+def save_animation_links(storia, percorso_file, J=1.0, ogni=1, fps=20):
+    """GIF dell'energia dei link nel tempo. storia: array (n_steps, L, L); salva <percorso_file>_links.gif."""
+    storia = storia[::ogni]
+    fig, ax = plt.subplots(figsize=(6, 6))
+    rombi = visualization_energy(storia[0], J, ax)
+    testo = ax.set_title("step 0")
+
+    def aggiorna(k):
+        # i rombi sono in ordine (i, j, orizzontale/verticale), come energy_density(...).ravel()
+        rombi.set_array(energy_density(storia[k], J).ravel())
+        testo.set_text(f"step {k * ogni}")
+
+    _salva_animazione(fig, aggiorna, len(storia), f"{Path(percorso_file).with_suffix('')}_links.gif", fps)

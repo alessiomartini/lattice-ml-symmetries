@@ -84,7 +84,7 @@ def metropolis_sweep_once(spins, beta, J, rng):
     L = spins.shape[0]
     i, j = rng.integers(0, L, size=2)
     delta_E = delta_energy(spins, i, j, J)
-    if delta_E <= 0 or rng.random() < np.exp(-beta * delta_E):
+    if delta_E <= 0 or rng.random() < np.exp(-beta * delta_E): # rng.random e' un numero casuale tra 0 e 1
         spins[i, j] *= -1  # flip the spin at (i, j)
 
     return spins  # return the updated spins after one Metropolis sweep
@@ -96,3 +96,9 @@ def metropolis_sweep(spins, beta, J, rng):
     for _ in range(L**2):
         spins =metropolis_sweep_once(spins, beta, J, rng)
     return spins
+
+def magnetization(spins):
+    # calcolo la magnetizzazione del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
+    L = spins.shape[0]
+    M = np.sum(spins) / (L**2)  # sommo tutti gli spin e divido per il numero di siti nel reticolo
+    return M
