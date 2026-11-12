@@ -98,3 +98,23 @@ def save_animation(storia, percorso_file, J=1.0, ogni=1, fps=20):
         titolo.set_text(f"{Path(percorso_file).stem}   step {k * ogni}")
 
     _salva_animazione(fig, aggiorna, len(storia), str(Path(percorso_file).with_suffix(".gif")), fps)
+
+
+def plot_osservabili(t, e, m, c, chi, T, J, axes=None):
+    """Griglia 2x2: energia, magnetizzazione, calore specifico, suscettibilita' vs tempo (sweep).
+    t, e, m, c, chi: array della stessa lunghezza (c e chi possono contenere NaN dove non definiti).
+    Ritorna la figura."""
+    if axes is None:
+        fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
+    fig = axes[0, 0].figure
+    serie = [(e, "energia per sito $e$"), (m, "magnetizzazione $m$"),
+             (c, "calore specifico $c$"), (chi, r"suscettibilita' $\chi$")]
+    for ax, (y, nome) in zip(axes.ravel(), serie):
+        ax.plot(t, y, lw=1)
+        ax.set_ylabel(nome)
+        ax.grid(alpha=0.3)
+    for ax in axes[1]:
+        ax.set_xlabel("tempo (sweep)")
+    fig.suptitle(rf"T = {T:g}    J = {J:g}    ($T_c \approx 2.269$)")
+    fig.tight_layout()
+    return fig
