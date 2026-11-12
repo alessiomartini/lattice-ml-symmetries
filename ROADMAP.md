@@ -34,6 +34,8 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Il codice lo scrive Alessio (scopo: mostrare le sue skill); Claude spiega, rivede e scrive solo la documentazione.
 - Layout `src/` (pacchetto installabile) scelto da Alessio come buona abitudine.
 - Python 3.12 invece del 3.14 di sistema, per compatibilità delle librerie. CPU: la GPU MX150 (2 GB) è troppo piccola.
+- Bug noto (Alessio, 2026-11-12): in alcune simulazioni lo stato iniziale era inizializzato male. Prima della termalizzazione, ricontrollare l'inizializzazione (caldo = spin casuali, freddo = tutti allineati) e rifare le simulazioni coinvolte.
 
 ## Log
+- 2026-11-12: annotato il bug dello stato iniziale (da ricontrollare prima della termalizzazione).
 - 2026-11-10: setup; `energy`, `energy_density`, test con assert; visualizzazione di spin ed energia dei link nel notebook.
