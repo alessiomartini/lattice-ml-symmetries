@@ -81,32 +81,20 @@ def _salva_animazione(fig, aggiorna, n_frames, file_gif, fps):
     plt.close(fig)  # libera la memoria (e non mostra la figura nel notebook)
 
 
-def save_animation_configuration(storia, percorso_file, ogni=1, fps=20):
-    """GIF degli spin nel tempo. storia: array (n_steps, L, L); salva <percorso_file>_configuration.gif.
-    ogni: usa un frame ogni `ogni` step (per storie lunghe)."""
+def save_animation(storia, percorso_file, J=1.0, ogni=1, fps=20):
+    """Una GIF con spin (sinistra) ed energia dei link (destra) nel tempo.
+    storia: array (n_steps, L, L); salva <percorso_file senza .npy>.gif. ogni: un frame ogni `ogni` step."""
     storia = storia[::ogni]
-    fig, ax = plt.subplots(figsize=(6, 6))
-    punti = visualization_configuration(storia[0], ax)
-    testo = ax.set_title("step 0")
+    fig, (ax_spin, ax_link) = plt.subplots(1, 2, figsize=(12, 6))
+    punti = visualization_configuration(storia[0], ax_spin)
+    rombi = visualization_energy(storia[0], J, ax_link)
+    ax_spin.set_title("spin")
+    ax_link.set_title("energia dei link")
+    titolo = fig.suptitle(f"{Path(percorso_file).stem}   step 0")
 
     def aggiorna(k):
-        # i punti dello scatter sono nello stesso ordine di spins.ravel()
-        punti.set_array(storia[k].ravel())
-        testo.set_text(f"step {k * ogni}")
+        punti.set_array(storia[k].ravel())  # stesso ordine di spins.ravel()
+        rombi.set_array(energy_density(storia[k], J).ravel())  # ordine (i, j, orizzontale/verticale)
+        titolo.set_text(f"{Path(percorso_file).stem}   step {k * ogni}")
 
-    _salva_animazione(fig, aggiorna, len(storia), f"{Path(percorso_file).with_suffix('')}_configuration.gif", fps)
-
-
-def save_animation_links(storia, percorso_file, J=1.0, ogni=1, fps=20):
-    """GIF dell'energia dei link nel tempo. storia: array (n_steps, L, L); salva <percorso_file>_links.gif."""
-    storia = storia[::ogni]
-    fig, ax = plt.subplots(figsize=(6, 6))
-    rombi = visualization_energy(storia[0], J, ax)
-    testo = ax.set_title("step 0")
-
-    def aggiorna(k):
-        # i rombi sono in ordine (i, j, orizzontale/verticale), come energy_density(...).ravel()
-        rombi.set_array(energy_density(storia[k], J).ravel())
-        testo.set_text(f"step {k * ogni}")
-
-    _salva_animazione(fig, aggiorna, len(storia), f"{Path(percorso_file).with_suffix('')}_links.gif", fps)
+    _salva_animazione(fig, aggiorna, len(storia), str(Path(percorso_file).with_suffix(".gif")), fps)
