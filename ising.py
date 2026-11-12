@@ -2,7 +2,9 @@
 # scegliere un reticolo quadrato con condizioni periodiche significa studiare un reticolo su un toro S'*S'
 
 import numpy as np
+from numba import njit  # compila le funzioni marcate @njit in codice macchina (~100x piu' veloci)
 
+@njit
 def energy(spins, J):
     # spins e' un array LxL filled by +-1 e rappresenta la configurazione del sistema
     # J e' la costante di accoppiamento (campo magnetico esterno - NO e' il termine davanti a s*s!) [per la prima versione lo tengo a 1 o 0? ora che ho capito cos'e' lo tengo generico]
@@ -63,6 +65,7 @@ def energy_density_average(spins, J):
     E = energy(spins, J)
     return E / (L**2)  # divido per il numero di siti nel reticolo
 
+@njit
 def delta_energy(spins, i, j, J):
     # calcolo la variazione di energia quando cambio lo spin in posizione (i, j)
     L = spins.shape[0]
@@ -79,6 +82,7 @@ def delta_energy(spins, i, j, J):
         delta_E += +2 * J * spins[i, j] * spins[ni, nj] # se erano allineati, ora non lo sono, quindi s*s da' -1, e il contributo al deltaE e' positivo: giusto
     return delta_E
 
+@njit
 def metropolis_sweep_once(spins, beta, J, rng):
     # tentativo sceglie un sito a caso e accetta il flip con probabilità min(1, e^(−βΔE)). Per i numeri casuali usa rng = np.random.default_rng(seed): con un seed fisso i risultati sono riproducibili.
     L = spins.shape[0]
@@ -89,6 +93,7 @@ def metropolis_sweep_once(spins, beta, J, rng):
 
     return spins  # return the updated spins after one Metropolis sweep
 
+@njit
 def metropolis_sweep(spins, beta, J, rng):
     # N tentativi. Ogni tentativo sceglie un sito a caso e accetta il flip con probabilità min(1, e^(−βΔE)). Per i numeri casuali usa rng = np.random.default_rng(seed): con un seed fisso i risultati sono riproducibili.
     # Un Sweep (passo Monte Carlo) completo consiste nel ripetere questi passaggi \(L \times L\) volte, in modo che in media ogni spin del reticolo abbia avuto la possibilità di aggiornarsi una volta. QUESTO SERVE A RENDERE I RISULTATI INDIPENDENTI DALLA DIMENSIONE DEL RETICOLO - viene chiamato Monte Carlo Step o MCS
@@ -102,3 +107,4 @@ def magnetization(spins):
     L = spins.shape[0]
     M = np.sum(spins) / (L**2)  # sommo tutti gli spin e divido per il numero di siti nel reticolo
     return M
+
