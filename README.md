@@ -14,17 +14,17 @@ uv sync                   # una volta (e dopo ogni `uv add`): crea .venv e insta
 
 | Cosa vuoi fare | Dove | Come |
 |---|---|---|
-| Esplorare, provare, guardare numeri e figure | notebook (`notebooks/*.ipynb`) | in VS Code, kernel `.venv`, Shift+Invio esegue una cella |
+| Esplorare, provare, guardare numeri e figure | notebook (`*.ipynb`) | in VS Code, kernel `.venv`, Shift+Invio esegue una cella |
 | Controllare che il codice sia corretto | linea di comando | `uv run pytest -v` |
 | Controllare lo stile ed errori comuni | linea di comando | `uv run ruff check .` |
 | Sistemare indentazione e spazi | linea di comando | `uv run ruff format .` |
-| Simulazioni lunghe e figure finali (dalla tappa 1) | linea di comando | `uv run python scripts/<nome>.py` |
+| Simulazioni lunghe e figure finali (dalla tappa 1) | linea di comando | `uv run python <nome>.py` (dalla cartella del repo) |
 
-Regola: le **funzioni** stanno in `src/` (una sola copia), i **test** in `tests/`, il notebook **importa** e usa, non definisce funzioni. Se una cosa scritta nel notebook ti serve di nuovo, spostala in `src/`.
+Regola: le **funzioni** stanno in `ising.py` e `plotting.py` (una sola copia), i **test** in `test_ising.py`, il notebook **importa** e usa, non definisce funzioni. Se una cosa scritta nel notebook ti serve di nuovo, spostala in `ising.py`.
 
 ### Notebook
-1. Apri `notebooks/esplora.ipynb`, in alto a destra "Select Kernel" → "Python Environments..." → `.venv`.
-2. Come prima cella, così il notebook vede subito le modifiche a `src/` senza riavviare:
+1. Apri `esplora.ipynb`, in alto a destra "Select Kernel" → "Python Environments..." → `.venv`.
+2. Come prima cella, così il notebook vede subito le modifiche a `ising.py` senza riavviare:
    ```python
    %load_ext autoreload
    %autoreload 2
@@ -32,7 +32,7 @@ Regola: le **funzioni** stanno in `src/` (una sola copia), i **test** in `tests/
 3. Celle **Markdown** per il testo (spiegazioni, cosa ti aspetti), celle **Code** per il codice; i commenti `#` solo per note brevi sulla riga.
 4. Se qualcosa si comporta in modo strano: "Restart" del kernel e "Run All".
 
-Gli `assert` nel notebook non sono controllati da nessuno: i controlli veri vanno in `tests/`.
+Gli `assert` nel notebook non sono controllati da nessuno: i controlli veri vanno in `test_ising.py`.
 
 ### Prima di ogni commit
 ```bash
@@ -43,13 +43,17 @@ uv run pytest -v
 
 ## Struttura
 
+Tutto nella cartella principale: per un progetto di pochi file è la struttura più semplice.
 ```
-src/lattice_ml_symmetries/   il pacchetto (il codice)
-    __init__.py              dice a Python che la cartella è un pacchetto
-    ising.py                 modello di Ising 2D
-tests/                       i test (fuori dal pacchetto)
+ising.py           fisica: energia, Metropolis, osservabili (la "libreria")
+plotting.py        grafici e animazioni
+simulazione.py     lancia le simulazioni e salva le storie in data/
+creazione_gifs.py  trasforma le storie in GIF (salta quelle già fatte)
+esplora.ipynb, visualizza.ipynb   notebook: provare e guardare i risultati
+test_ising.py      i test (pytest)
+data/              risultati, ignorati da git (si rigenerano dagli script)
 ```
-Layout `src/`: il codice è un pacchetto installato in `.venv` (da `uv sync`), quindi si importa sempre allo stesso modo, da test, notebook e script: `from lattice_ml_symmetries.ising import energy`.
+Gli import sono diretti (`from ising import energy`) perché i file stanno nella stessa cartella. Script e notebook vanno lanciati dalla cartella del repo, così trovano `data/`. In `pyproject.toml`, `package = false` dice a uv che non è un pacchetto da installare, e `pythonpath = ["."]` fa trovare `ising.py` a pytest.
 
 ## Il setup, spiegato
 

@@ -1,7 +1,7 @@
 # qui voglio simulare l'evoluzione temporale di diverse condizioni iniziali (minimum energy state, maximum energy state, random state, finite area domain wall state) del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
 
 import numpy as np
-from lattice_ml_symmetries.ising import *
+from ising import *
 
 L = 32  # L e' la dimensione del reticolo quadrato: L*L = numero punti nel lattice
 J = 1.0  # calcolo l'energia del sistema con J=1

@@ -2,7 +2,7 @@
 import numpy as np
 
 # from src.ising import energy
-from lattice_ml_symmetries.ising import *
+from ising import *
 
 # creo una configurazione di spin semplice per testare la funzione
 

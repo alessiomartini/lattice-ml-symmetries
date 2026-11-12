@@ -1,15 +1,15 @@
 # questo script mi serve per trasformare le storie delle simulazioni che ho fatto in gif
-# uso (dalla cartella del repo): uv run python script/creazione_gifs.py
+# uso (dalla cartella del repo): uv run python creazione_gifs.py
 
 import re
 from pathlib import Path
 
 import numpy as np
 
-from lattice_ml_symmetries.plotting import save_animation_configuration, save_animation_links
+from plotting import save_animation_configuration, save_animation_links
 
 # cartella data/ del repo, calcolata da dove sta questo file (cosi' funziona da qualunque cartella lo lanci)
-cartella_dati = Path(__file__).resolve().parent.parent / "data"
+cartella_dati = Path(__file__).resolve().parent / "data"
 
 for percorso_file in sorted(cartella_dati.glob("evoluzione_ising*.npy")):
     base = percorso_file.with_suffix("")  # stesso nome senza ".npy"

@@ -5,7 +5,7 @@ from matplotlib.collections import PolyCollection
 import matplotlib.animation as animation
 import matplotlib.pyplot as plt
 
-from lattice_ml_symmetries.ising import energy_density
+from ising import energy_density
 
 def visualization_configuration(spins, ax):
     # visualizzo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
