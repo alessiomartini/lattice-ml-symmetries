@@ -14,7 +14,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [x] Energia, magnetizzazione, calore specifico, suscettività vs T e L (figure): `03_observables_vs_T_L.ipynb`
 - [x] Verifica: T_c di Onsager ≈ 2.269 (picchi di c e χ si avvicinano a T_c con L; griglia in T rada vicino a T_c)
 - [x] Algoritmo di Wolff vicino a T_c (+ test); figura `critical_slowing_down.png`: z ≈ 0.22-0.32 per Wolff, 1.4-1.5 per Metropolis
-- [ ] Classificatore di fase supervisionato (PyTorch)
+- [x] Classificatore di fase supervisionato (PyTorch, Z2-invariante; L = 8..64)
 - [ ] PCA / autoencoder non supervisionato
 
 ## Tappa 2: gauge Z₂ in 3D (20 nov - 3 dic)
@@ -46,6 +46,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-13: classificatore per L = 8, 16, 32, 64: accuratezza sul test 82%, 88%, 91%, 96%; incrocio a 0.5 a T = 2.26-2.30; curve di apprendimento (loss train/test, accuratezza per epoca): overfitting dopo ~3-5 epoche.
 - 2026-11-13: notebook 04 sistemato (L, nomi X_train/X_test, batch 64, rimescolamento) e reso Z2-invariante (sigmoid((f(s)+f(-s))/2)); L=32: accuratezza sul test 92%, uscita 0.5 a T ≈ 2.27 (`figures/classifier_output.png`).
 - 2026-11-13: `dataset.py` per il classificatore (split nel tempo, augmentation Z2); notebook 05 sulle eccitazioni a vita lunga (Kawasaki scritto da Claude nel notebook, su richiesta) con figure `domain_lifetime`, `stripe_vs_square`, `conserved_diffusion`.
 - 2026-11-13: Wolff (Alessio) + test; `analysis.py` (tau_int), `critical_slowing_down.py` e figura: Wolff z ≈ 0.2-0.3, Metropolis z ≈ 1.4-1.5 (sottostimato: 15000 sweep con tau ≈ 280 a L=64 sono pochi; letteratura 2.17).
