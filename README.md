@@ -7,7 +7,8 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 ## Status
 
 - **2D Ising model**, Metropolis (numba-compiled, ~0.7 ms per sweep at L = 64): energy, magnetization, specific heat and susceptibility vs T for L = 8…64, with autocorrelation-aware block-jackknife error bars, checked against Onsager's exact solution.
-- Next: Wolff cluster algorithm near T_c, a supervised phase classifier and unsupervised PCA / autoencoder (PyTorch), then the 3D Z₂ gauge theory with Wilson loops and a gauge-invariant network. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
+- **Wolff cluster algorithm**: at T_c the autocorrelation time grows as L^z with z ≈ 0.2–0.3, against z ≈ 1.4–1.5 for Metropolis ([figure](figures/critical_slowing_down.png)).
+- Next: a supervised phase classifier and unsupervised PCA / autoencoder (PyTorch), then the 3D Z₂ gauge theory with Wilson loops and a gauge-invariant network. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
 
 ## Files
 
