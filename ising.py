@@ -108,3 +108,5 @@ def magnetization(spins):
     M = np.sum(spins) / (L**2)  # sommo tutti gli spin e divido per il numero di siti nel reticolo
     return M
 
+def wolff_step(spins, beta, J, rng): # wolff algorithm - metropolis e' troppo lento vicino al punto critico
+    raise NotImplementedError  # TODO (Alessio)
