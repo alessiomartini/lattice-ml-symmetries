@@ -8,6 +8,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 
 - **2D Ising model**, Metropolis (numba-compiled, ~0.7 ms per sweep at L = 64): energy, magnetization, specific heat and susceptibility vs T for L = 8…64, with autocorrelation-aware block-jackknife error bars, checked against Onsager's exact solution.
 - **Wolff cluster algorithm**: at T_c the autocorrelation time grows as L^z with z ≈ 0.2–0.3, against z ≈ 1.4–1.5 for Metropolis ([figure](figures/critical_slowing_down.png)).
+- **Long-lived excitations** (notebook 05): a local fluctuation relaxes in ~3 sweeps; a domain of the other vacuum lives ∝ its area; a domain wall wrapping the torus lives far longer (~L^4); with conserved (Kawasaki) dynamics a magnetization wave decays as τ ∝ 1/k² (hydrodynamic diffusion).
 - Next: a supervised phase classifier and unsupervised PCA / autoencoder (PyTorch), then the 3D Z₂ gauge theory with Wilson loops and a gauge-invariant network. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
 
 ## Files
@@ -15,6 +16,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 ```
 ising.py                        physics: energy, Metropolis, Wolff, magnetization
 analysis.py                     integrated autocorrelation time
+dataset.py                      spin configurations + phase labels as PyTorch tensors (Z2-augmented)
 plotting.py                     plots and animations
 test_ising.py                   tests: exact energies of known configurations, local vs global ΔE
 simulate.py                     runs Metropolis on the (L, T, initial state) grid, saves data/*.npz
@@ -23,7 +25,9 @@ critical_slowing_down.py        τ_int vs L at T_c, Metropolis vs Wolff (figures
 01_energy_and_metropolis.ipynb  energy of known configurations, first Metropolis snapshots
 02_time_series.ipynb            e, m, c, χ vs time for a few runs (thermalization, domains, critical slowing down)
 03_observables_vs_T_L.ipynb     equilibrium analysis: thermalization cut, τ_int, jackknife, Onsager, figures
-figures/                        figures produced by notebook 03 and critical_slowing_down.py
+04_classification.ipynb         supervised phase classifier (PyTorch, work in progress)
+05_long_lived_excitations.ipynb which perturbations live long: local, domains, wrapping walls, conserved charge
+figures/                        figures produced by notebooks 03, 05 and critical_slowing_down.py
 data/                           simulation output (not in git, regenerate with simulate.py)
 ```
 

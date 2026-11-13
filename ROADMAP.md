@@ -28,7 +28,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [ ] Repo pubblico, link in CV e lettera
 
 ## Idee
-- [ ] Domain wall: area del dominio di minoranza vs tempo sotto T_c (dai dati `finite_area_domain_wall_state`, A = N(1-m)/2): decrescita lineare (Allen-Cahn), non esponenziale
+- [x] Eccitazioni a vita lunga (`05_long_lived_excitations.ipynb`): locale ~3 sweep, dominio ∝ area, nastro avvolto ~L^4, onda conservata (Kawasaki) τ ∝ 1/k²
 - [ ] Dopo la candidatura: XY 3D e U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
 
 ## Decisioni e cose provate
@@ -39,6 +39,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-13: `dataset.py` per il classificatore (split nel tempo, augmentation Z2); notebook 05 sulle eccitazioni a vita lunga (Kawasaki scritto da Claude nel notebook, su richiesta) con figure `domain_lifetime`, `stripe_vs_square`, `conserved_diffusion`.
 - 2026-11-13: Wolff (Alessio) + test; `analysis.py` (tau_int), `critical_slowing_down.py` e figura: Wolff z ≈ 0.2-0.3, Metropolis z ≈ 1.4-1.5 (sottostimato: 15000 sweep con tau ≈ 280 a L=64 sono pochi; letteratura 2.17).
 - 2026-11-13: progetto riorganizzato e tradotto in inglese: `simulate.py`, `make_gifs.py`, notebook numerati `01_`..`03_` (uniti `esplora` e i due `visualizza`), dati rinominati `ising_*.npz`, README in inglese; cancellati `data/vecchi_*`.
 - 2026-11-13: `03_observables_vs_T_L.ipynb` (eseguito) + `figures/`: e, |m|, c, χ vs T per L=8..64 con barre jackknife, curve di Onsager, scelta di CUT dalle curve caldo/freddo.
