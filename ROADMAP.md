@@ -13,7 +13,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [x] Termalizzazione: E e M per sweep, scegliere quanti sweep scartare (CUT = 5000)
 - [x] Energia, magnetizzazione, calore specifico, suscettività vs T e L (figure): `03_observables_vs_T_L.ipynb`
 - [x] Verifica: T_c di Onsager ≈ 2.269 (picchi di c e χ si avvicinano a T_c con L; griglia in T rada vicino a T_c)
-- [ ] Algoritmo di Wolff vicino a T_c
+- [x] Algoritmo di Wolff vicino a T_c (+ test); figura `critical_slowing_down.png`: z ≈ 0.22-0.32 per Wolff, 1.4-1.5 per Metropolis
 - [ ] Classificatore di fase supervisionato (PyTorch)
 - [ ] PCA / autoencoder non supervisionato
 
@@ -39,6 +39,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-13: Wolff (Alessio) + test; `analysis.py` (tau_int), `critical_slowing_down.py` e figura: Wolff z ≈ 0.2-0.3, Metropolis z ≈ 1.4-1.5 (sottostimato: 15000 sweep con tau ≈ 280 a L=64 sono pochi; letteratura 2.17).
 - 2026-11-13: progetto riorganizzato e tradotto in inglese: `simulate.py`, `make_gifs.py`, notebook numerati `01_`..`03_` (uniti `esplora` e i due `visualizza`), dati rinominati `ising_*.npz`, README in inglese; cancellati `data/vecchi_*`.
 - 2026-11-13: `03_observables_vs_T_L.ipynb` (eseguito) + `figures/`: e, |m|, c, χ vs T per L=8..64 con barre jackknife, curve di Onsager, scelta di CUT dalle curve caldo/freddo.
 - 2026-11-12: struttura appiattita (niente `src/`, `tests/`, `script/`, `notebooks/`): tutti i file nella cartella principale.

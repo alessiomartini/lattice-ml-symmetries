@@ -12,15 +12,17 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 ## Files
 
 ```
-ising.py                        physics: energy, Metropolis, magnetization
+ising.py                        physics: energy, Metropolis, Wolff, magnetization
+analysis.py                     integrated autocorrelation time
 plotting.py                     plots and animations
 test_ising.py                   tests: exact energies of known configurations, local vs global ΔE
 simulate.py                     runs Metropolis on the (L, T, initial state) grid, saves data/*.npz
 make_gifs.py                    turns every saved history into a GIF (spins + link energies)
+critical_slowing_down.py        τ_int vs L at T_c, Metropolis vs Wolff (figures/critical_slowing_down.png)
 01_energy_and_metropolis.ipynb  energy of known configurations, first Metropolis snapshots
 02_time_series.ipynb            e, m, c, χ vs time for a few runs (thermalization, domains, critical slowing down)
 03_observables_vs_T_L.ipynb     equilibrium analysis: thermalization cut, τ_int, jackknife, Onsager, figures
-figures/                        figures produced by notebook 03
+figures/                        figures produced by notebook 03 and critical_slowing_down.py
 data/                           simulation output (not in git, regenerate with simulate.py)
 ```
 
