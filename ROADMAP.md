@@ -10,9 +10,9 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 
 ## Tappa 1: Ising 2D + ML (12-19 nov)
 - [x] Metropolis con ΔE locale
-- [ ] Termalizzazione: E e M per sweep, scegliere quanti sweep scartare
-- [ ] Energia, magnetizzazione, calore specifico, suscettività vs T e L (figure)
-- [ ] Verifica: T_c di Onsager ≈ 2.269
+- [x] Termalizzazione: E e M per sweep, scegliere quanti sweep scartare (CUT = 5000)
+- [x] Energia, magnetizzazione, calore specifico, suscettività vs T e L (figure): `osservabili_vs_T.ipynb`
+- [x] Verifica: T_c di Onsager ≈ 2.269 (picchi di c e χ si avvicinano a T_c con L; griglia in T rada vicino a T_c)
 - [ ] Algoritmo di Wolff vicino a T_c
 - [ ] Classificatore di fase supervisionato (PyTorch)
 - [ ] PCA / autoencoder non supervisionato
@@ -35,8 +35,10 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Layout `src/` (pacchetto installabile) provato all'inizio, poi abbandonato il 2026-11-12: per un progetto di una persona con pochi file è più semplice tutto nella cartella principale.
 - Python 3.12 invece del 3.14 di sistema, per compatibilità delle librerie. CPU: la GPU MX150 (2 GB) è troppo piccola.
 - Bug noto (Alessio, 2026-11-12): in alcune simulazioni lo stato iniziale era inizializzato male. Prima della termalizzazione, ricontrollare l'inizializzazione (caldo = spin casuali, freddo = tutti allineati) e rifare le simulazioni coinvolte.
+- Analisi e grafici di `osservabili_vs_T.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-13: `osservabili_vs_T.ipynb` (eseguito) + `figures/`: e, |m|, c, χ vs T per L=8..64 con barre jackknife, curve di Onsager, scelta di CUT dalle curve caldo/freddo.
 - 2026-11-12: struttura appiattita (niente `src/`, `tests/`, `script/`, `notebooks/`): tutti i file nella cartella principale.
 - 2026-11-12: annotato il bug dello stato iniziale (da ricontrollare prima della termalizzazione).
 - 2026-11-10: setup; `energy`, `energy_density`, test con assert; visualizzazione di spin ed energia dei link nel notebook.
