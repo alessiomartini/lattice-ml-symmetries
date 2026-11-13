@@ -23,6 +23,7 @@ pythonpath = ["."]  # cosi' test_ising.py trova ising.py
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "ipympl>=0.10.0",
     "pytest>=9.2.0",
     "ruff>=0.17.4",
 ]
