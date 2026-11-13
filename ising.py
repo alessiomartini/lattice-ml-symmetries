@@ -1,27 +1,24 @@
-# qui creo la funzione che calcola l'energia del sistema Isind 2d su un reticolo quadrato con condizioni al contorno periodiche
-# scegliere un reticolo quadrato con condizioni periodiche significa studiare un reticolo su un toro S'*S'
+# 2D Ising model on an L x L square lattice with periodic boundary conditions.
+# Periodic boundary conditions mean the lattice lives on a torus S^1 x S^1.
+#
+# H = -J * sum_<ij> s_i s_j,  s_i = +-1,  sum over nearest-neighbour pairs.
 
 import numpy as np
-from numba import njit  # compila le funzioni marcate @njit in codice macchina (~100x piu' veloci)
+from numba import njit  # compiles the @njit functions to machine code (~100x faster)
+
 
 @njit
 def energy(spins, J):
-    # spins e' un array LxL filled by +-1 e rappresenta la configurazione del sistema
-    # J e' la costante di accoppiamento (campo magnetico esterno - NO e' il termine davanti a s*s!) [per la prima versione lo tengo a 1 o 0? ora che ho capito cos'e' lo tengo generico]
-    # claude consigliava di usare np.roll ma non riesco a capire esattamente cosa faccia, quindi per ora faccio a meno
-    L = spins.shape[
-        0
-    ]  # dimensione del reticolo - do' per assunto che sia un reticolo quadrato
-    E = 0.0  # inizializzo l'energia a zero
+    # spins: L x L array of +-1, the configuration of the system.
+    # J: coupling constant, the coefficient in front of s_i s_j (not an external field).
+    L = spins.shape[0]  # assumes a square lattice
+    E = 0.0
 
-    # devo stare attento a non contare due volte i punti sul bordo
     for i in range(L):
         for j in range(L):
-            # calcolo l'energia del sito (i,j) con i suoi vicini [primi vicini]
-            # condizioni al contorno periodiche: il vicino a destra di (i,j) e' (i,(j+1)%L) - a % b restituisci il resto della divisione a/b (se sono interi il resto e' intero)
-            # il vicino a sinistra di (i,j) e' (i,(j-1)%L)
-            # il vicino sopra di (i,j) e' ((i-1)%L,j)
-            # il vicino sotto di (i,j) e' ((i+1)%L,j)
+            # nearest neighbours of (i, j) with periodic boundary conditions
+            # (a % b is the remainder of a / b, so index L wraps to 0 and -1 wraps to L-1):
+            #   right (i, (j+1)%L), left (i, (j-1)%L), up ((i-1)%L, j), down ((i+1)%L, j)
             E += (
                 -J
                 * spins[i, j]
@@ -32,81 +29,82 @@ def energy(spins, J):
                     + spins[(i - 1) % L, j]
                 )
             )
-            # E += -J * s_{i,j} * [s_{i,j+1} + s_{i,j-1} + s_{i+1,j} + s_{i-1,j}}]
-            # formula dell'energia del modello di Ising
+            # E += -J * s_{i,j} * [s_{i,j+1} + s_{i,j-1} + s_{i+1,j} + s_{i-1,j}]
 
-    return E / 2.0  # divido per due perche' ho contato ogni coppia di spin due volte
+    return E / 2.0  # every pair was counted twice
+
 
 def energy_density(spins, J):
-    # calcolo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
-    # ogni link ci dice l'energia, quindi dobbiamo definirla sul reticolo "reciproco" (non son sicuro che sia il termine corretto)
-    L = spins.shape[
-        0
-    ]  # dimensione del reticolo - do' per assunto che sia un reticolo quadrato
-    links = np.zeros(
-        (L, L, 2)
-    )  # creo un array di zeri con dimensione LxLx2 per memorizzare l'energia dei link - ogni link ha due direzioni: orizzontale e verticale (verso destra e verso il basso)
+    # Energy of every link. The energy lives on the links (bonds), not on the sites:
+    # each site (i, j) owns two links, to the right and downwards.
+    L = spins.shape[0]  # assumes a square lattice
+    links = np.zeros((L, L, 2))  # [..., 0] = horizontal link, [..., 1] = vertical link
     for i in range(L):
         for j in range(L):
-            # calcolo l'energia del link (i,j) con (i,(j+1)%L) e ((i+1)%L,j) [primi vicini]
-            links[i, j, 0] = (
-                -J * spins[i, j] * spins[i, (j + 1) % L]
-            )  # link orizzontale
-            links[i, j, 1] = -J * spins[i, j] * spins[(i + 1) % L, j]  # link verticale
+            links[i, j, 0] = -J * spins[i, j] * spins[i, (j + 1) % L]  # horizontal link
+            links[i, j, 1] = -J * spins[i, j] * spins[(i + 1) % L, j]  # vertical link
 
-    return links  # restituisco l'array dei link con le energie
+    return links
+
 
 def energy_density_average(spins, J):
-    # si puo fare in due modi: o calcolo l'energia totale e la divido per il numero di siti, oppure calcolo l'energia per sito e poi faccio la media. Qui faccio il primo metodo.
-    # calcolo l'energia per sito del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
-    L = spins.shape[
-        0
-    ]  # dimensione del reticolo - do' per assunto che sia un reticolo quadrato
+    # Energy per site. Two equivalent ways: total energy / number of sites, or the
+    # average of the local energies. Here the first one.
+    L = spins.shape[0]  # assumes a square lattice
     E = energy(spins, J)
-    return E / (L**2)  # divido per il numero di siti nel reticolo
+    return E / (L**2)
+
 
 @njit
 def delta_energy(spins, i, j, J):
-    # calcolo la variazione di energia quando cambio lo spin in posizione (i, j)
+    # Energy change when the spin at (i, j) is flipped: E(after flip) - E(before flip).
     L = spins.shape[0]
-    delta_E = 0 # deve essere: E(dopo il flip) - E(prima del flip)
-    for k in range(4):  # 4 primi vicini
+    delta_E = 0
+    for k in range(4):  # 4 nearest neighbours
         if k == 0:
-            ni, nj = (i - 1) % L, j # sinistra
+            ni, nj = (i - 1) % L, j  # up
         elif k == 1:
-            ni, nj = (i + 1) % L, j # destra
+            ni, nj = (i + 1) % L, j  # down
         elif k == 2:
-            ni, nj = i, (j - 1) % L # sopra
+            ni, nj = i, (j - 1) % L  # left
         else:
-            ni, nj = i, (j + 1) % L # sotto
-        delta_E += +2 * J * spins[i, j] * spins[ni, nj] # se erano allineati, ora non lo sono, quindi s*s da' -1, e il contributo al deltaE e' positivo: giusto
+            ni, nj = i, (j + 1) % L  # right
+        # an aligned pair (s*s = +1) becomes anti-aligned: its energy goes from -J to +J, i.e. +2J
+        delta_E += +2 * J * spins[i, j] * spins[ni, nj]
     return delta_E
+
 
 @njit
 def metropolis_sweep_once(spins, beta, J, rng):
-    # tentativo sceglie un sito a caso e accetta il flip con probabilità min(1, e^(−βΔE)). Per i numeri casuali usa rng = np.random.default_rng(seed): con un seed fisso i risultati sono riproducibili.
+    # One Metropolis update: pick a random site and flip it with probability min(1, e^(-beta dE)).
+    # rng = np.random.default_rng(seed): a fixed seed makes the results reproducible.
     L = spins.shape[0]
     i, j = rng.integers(0, L, size=2)
     delta_E = delta_energy(spins, i, j, J)
-    if delta_E <= 0 or rng.random() < np.exp(-beta * delta_E): # rng.random e' un numero casuale tra 0 e 1
-        spins[i, j] *= -1  # flip the spin at (i, j)
+    if delta_E <= 0 or rng.random() < np.exp(-beta * delta_E):  # rng.random() is uniform in [0, 1)
+        spins[i, j] *= -1
 
-    return spins  # return the updated spins after one Metropolis sweep
+    return spins
+
 
 @njit
 def metropolis_sweep(spins, beta, J, rng):
-    # N tentativi. Ogni tentativo sceglie un sito a caso e accetta il flip con probabilità min(1, e^(−βΔE)). Per i numeri casuali usa rng = np.random.default_rng(seed): con un seed fisso i risultati sono riproducibili.
-    # Un Sweep (passo Monte Carlo) completo consiste nel ripetere questi passaggi \(L \times L\) volte, in modo che in media ogni spin del reticolo abbia avuto la possibilità di aggiornarsi una volta. QUESTO SERVE A RENDERE I RISULTATI INDIPENDENTI DALLA DIMENSIONE DEL RETICOLO - viene chiamato Monte Carlo Step o MCS
+    # One sweep (Monte Carlo step, MCS) = L*L single-site updates, so that on average every spin
+    # gets one chance to flip. Measuring time in sweeps makes it independent of the lattice size.
+    # Modifies spins in place.
     L = spins.shape[0]
     for _ in range(L**2):
-        spins =metropolis_sweep_once(spins, beta, J, rng)
+        spins = metropolis_sweep_once(spins, beta, J, rng)
     return spins
 
+
 def magnetization(spins):
-    # calcolo la magnetizzazione del sistema Ising 2d su un reticolo quadrato con condizioni al contorno periodiche
+    # magnetization per site: sum of all spins / number of sites
     L = spins.shape[0]
-    M = np.sum(spins) / (L**2)  # sommo tutti gli spin e divido per il numero di siti nel reticolo
+    M = np.sum(spins) / (L**2)
     return M
 
-def wolff_step(spins, beta, J, rng): # wolff algorithm - metropolis e' troppo lento vicino al punto critico
+
+def wolff_step(spins, beta, J, rng):
+    # Wolff cluster algorithm: Metropolis is too slow close to the critical point.
     raise NotImplementedError  # TODO (Alessio)

@@ -1,94 +1,55 @@
-# qui faccio un test della funzione energia che ho appena scritto in ising.py
+# Tests of the energy functions in ising.py on configurations with known energy.
 import numpy as np
 
-# from src.ising import energy
-from ising import *
+from ising import delta_energy, energy
 
-# creo una configurazione di spin semplice per testare la funzione
-
-# e' importante che L sia pari! e anche multiplo di 4
-L = 8  # L e' la dimensione del reticolo quadrato: L*L = numero punti nel lattice
-J = 1.0  # calcolo l'energia del sistema con J=1
+L = 8  # linear lattice size; must be even (and a multiple of 4 for the square domain)
+J = 1.0
 
 
-def test_tutti_su():
+def test_all_up():
+    # ground state: E_min = -2 J L^2 (2 links per site, each -J)
     spins = np.ones((L, L))
-
-    # spin up
-    print("Configurazione di spin:\n", spins)
-    E = energy(spins, J)
-    print("Energia del sistema con J=1:", E)
-    assert E == -2 * J * L**2
+    assert energy(spins, J) == -2 * J * L**2
 
 
-def test_tutti_giu():
-    # spin down
-    # ora provo l'altra configuraione con energia minima: tutti -1
+def test_all_down():
+    # the other ground state (Z2 symmetry s -> -s): same energy
     spins = -np.ones((L, L))
-    print("Configurazione di spin:\n", spins)
-    E = energy(spins, J)
-    print("Energia del sistema con J=1:", E)
-    assert E == -2 * J * L**2
+    assert energy(spins, J) == -2 * J * L**2
 
 
-def test_alternati():
-    # configurazione con energia massima: spin alternati, sia lungo le righe sia lungo le colonne [se L e' pari sul bordo sono disallineati, se e' dispari sono allineati]
+def test_checkerboard():
+    # maximum energy: spins alternate along rows and columns. With L even the pattern also
+    # alternates across the periodic boundary, so every link is anti-aligned.
     spins = np.zeros((L, L))
     for i in range(L):
         for j in range(L):
             spins[i, j] = (-1) ** (i + j)
-    print("Configurazione di spin:\n", spins)
-    E = energy(spins, J)
-    print("Energia del sistema con J=1:", E)
-    assert E == +2 * J * L**2
+    assert energy(spins, J) == +2 * J * L**2
 
 
 def test_domain_wall_vertical():
-    # ora provo una configurazione con un domain wall verticale: metà spin up e metà spin down [se L e' pari e' esattamente al centro, altrimenti bisogna riscrivere il codice]
-    # mi aspetto di avere E=E_min + L*(2*J)*2 perche' abbiamo L coppie di spin disallineati lungo il domain wall verticale e ognuno paga 2J di energia - e abbiamo due domain wall
-    # non e' vero che i muri sono due come conseguenza delle condizioni periodiche al bordo, claude sta sbagliando
-    # hai ragione! ovviamente sono due! ci sono due regioni di spin, una e' al centro del reticolo lungo la verticale, l'altra e' al bordo destro-sinistro
+    # half up, half down. Every broken link costs 2J. On the torus there are TWO vertical walls:
+    # one in the middle and one across the periodic left/right boundary, each with L broken links.
     spins = np.ones((L, L))
-    spins[
-        :, L // 2 :
-    ] = -1  # array[a:] prende tutti gli elementi dell'array a partire dall'indice a incluso fino alla fine dell'array {se fai array[a:b] prendi gli elementi da a incluso fino a b escluso}
-
-    # curiosita': il comando array[:] prende tutti gli elementi dell'array senza riassegnare la memoria.
-    # Esempio concreto:
-    # a = np.array([1, 2, 3])
-    # b = a  # b e' un riferimento a a, non una copia
-    # a[:] = 99
-    # print(a)  # Output: [99 99 99]
-    # print(b)  # Output: [99 99 99] (anche b è cambiato!)
-
-    print("Configurazione di spin:\n", spins)
-    E = energy(spins, J)
-    print("Energia del sistema con J=1:", E)
-    assert E == -2 * J * L**2 + L * 2 * J * 2
+    spins[:, L // 2 :] = -1  # a[k:] = from index k (included) to the end
+    assert energy(spins, J) == -2 * J * L**2 + L * 2 * J * 2
 
 
 def test_domain_wall_enclosing():
-    # ora provo una configurazione con un domain wall in cui tutto e' spin up eccetto una regione connessa che e' spin down
-    # mi aspetto di avere E=E_min + Perimetro*(2*J) perche' abbiamo L coppie di spin disallineati lungo il perimetro e ognuno paga 2J di energia
+    # a square of -1 in a sea of +1: E = E_min + 2J * perimeter, perimeter = 4 * (L/2) = 2L
     spins = np.ones((L, L))
     spins[L // 4 : L * 3 // 4, L // 4 : L * 3 // 4] = -1
-    # questo fa si che il perimetro sia 4*(L//2) = 2*L
+    assert energy(spins, J) == -2 * J * L**2 + (2 * J) * (2 * L)
 
-    print("Configurazione di spin:\n", spins)
-    E = energy(spins, J)
-    print("Energia del sistema con J=1:", E)
-    assert E == -2 * J * L**2 + (2 * J) * (2 * L)
 
 def test_delta_energy():
-    # test della funzione delta_energy - faccio 10 test random
-    N_test = 10
-    for _ in range(N_test):
-        spins = np.random.choice([-1, 1], size=(L, L))
-
-        spins_mod = spins.copy()
-        i, j = np.random.randint(0, L, size=2)
-
-        spins_mod[i, j] *= -1  # flip the spin at (i, j)
-        delta_E = energy(spins_mod, J) - energy(spins, J)
-
-        assert delta_E == delta_energy(spins, i, j, J)
+    # delta_energy must equal the difference of two full energy evaluations (10 random cases)
+    rng = np.random.default_rng(0)
+    for _ in range(10):
+        spins = rng.choice([-1, 1], size=(L, L))
+        i, j = rng.integers(0, L, size=2)
+        flipped = spins.copy()
+        flipped[i, j] *= -1
+        assert energy(flipped, J) - energy(spins, J) == delta_energy(spins, i, j, J)

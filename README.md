@@ -1,93 +1,44 @@
 # lattice-ml-symmetries
 
-Simulazioni Monte Carlo di modelli su reticolo (Ising 2D, poi teoria di gauge Z₂ in 3D) e machine learning per riconoscere fasi e simmetrie, comprese le simmetrie generalizzate (1-form). Piano: `ROADMAP.md`.
+Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) and machine learning to recognise phases and symmetries, including generalized (1-form) symmetries.
 
-## Come si usa
+![Equilibrium observables of the 2D Ising model vs temperature, with Onsager's exact solution](figures/observables_vs_T.png)
 
-Tutti i comandi si danno in un terminale (PowerShell o il terminale di VS Code, `` Ctrl+` ``) **dentro la cartella del progetto**.
+## Status
+
+- **2D Ising model**, Metropolis (numba-compiled, ~0.7 ms per sweep at L = 64): energy, magnetization, specific heat and susceptibility vs T for L = 8…64, with autocorrelation-aware block-jackknife error bars, checked against Onsager's exact solution.
+- Next: Wolff cluster algorithm near T_c, a supervised phase classifier and unsupervised PCA / autoencoder (PyTorch), then the 3D Z₂ gauge theory with Wilson loops and a gauge-invariant network. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
+
+## Files
+
+```
+ising.py                        physics: energy, Metropolis, magnetization
+plotting.py                     plots and animations
+test_ising.py                   tests: exact energies of known configurations, local vs global ΔE
+simulate.py                     runs Metropolis on the (L, T, initial state) grid, saves data/*.npz
+make_gifs.py                    turns every saved history into a GIF (spins + link energies)
+01_energy_and_metropolis.ipynb  energy of known configurations, first Metropolis snapshots
+02_time_series.ipynb            e, m, c, χ vs time for a few runs (thermalization, domains, critical slowing down)
+03_observables_vs_T_L.ipynb     equilibrium analysis: thermalization cut, τ_int, jackknife, Onsager, figures
+figures/                        figures produced by notebook 03
+data/                           simulation output (not in git, regenerate with simulate.py)
+```
+
+## How to run
+
+Requires [uv](https://docs.astral.sh/uv/). From the repo folder:
 
 ```bash
-uv sync                   # una volta (e dopo ogni `uv add`): crea .venv e installa le versioni di uv.lock
+uv sync                      # creates .venv with the exact versions in uv.lock (Python 3.12)
+uv run pytest -v             # tests
+uv run python simulate.py    # all simulations (~30 min, ~450 MB in data/)
+uv run python make_gifs.py   # optional: GIFs of the time evolution
 ```
 
-### Notebook o linea di comando? Tutti e due, per cose diverse
+Then open the notebooks with the `.venv` kernel and run them in order. Scripts and notebooks must be run from the repo folder so that they find `data/`.
 
-| Cosa vuoi fare | Dove | Come |
-|---|---|---|
-| Esplorare, provare, guardare numeri e figure | notebook (`*.ipynb`) | in VS Code, kernel `.venv`, Shift+Invio esegue una cella |
-| Controllare che il codice sia corretto | linea di comando | `uv run pytest -v` |
-| Controllare lo stile ed errori comuni | linea di comando | `uv run ruff check .` |
-| Sistemare indentazione e spazi | linea di comando | `uv run ruff format .` |
-| Simulazioni lunghe e figure finali (dalla tappa 1) | linea di comando | `uv run python <nome>.py` (dalla cartella del repo) |
+Data format: `data/ising_L{L}_J{J}_T{T}_{state}.npz` with `spins` (configurations every 20 sweeps, int8), `t` (their sweep index), `e` and `m` (energy per site and magnetization at every sweep). Initial states: `min_E_state` (all +1), `random_state`, `finite_area_domain_wall_state` (a square of −1 in a sea of +1).
 
-Regola: le **funzioni** stanno in `ising.py` e `plotting.py` (una sola copia), i **test** in `test_ising.py`, il notebook **importa** e usa, non definisce funzioni. Se una cosa scritta nel notebook ti serve di nuovo, spostala in `ising.py`.
+## Stack
 
-### Notebook
-1. Apri `esplora.ipynb`, in alto a destra "Select Kernel" → "Python Environments..." → `.venv`.
-2. Come prima cella, così il notebook vede subito le modifiche a `ising.py` senza riavviare:
-   ```python
-   %load_ext autoreload
-   %autoreload 2
-   ```
-3. Celle **Markdown** per il testo (spiegazioni, cosa ti aspetti), celle **Code** per il codice; i commenti `#` solo per note brevi sulla riga.
-4. Se qualcosa si comporta in modo strano: "Restart" del kernel e "Run All".
-
-Gli `assert` nel notebook non sono controllati da nessuno: i controlli veri vanno in `test_ising.py`.
-
-### Prima di ogni commit
-```bash
-uv run ruff format .
-uv run ruff check .
-uv run pytest -v
-```
-
-## Struttura
-
-Tutto nella cartella principale: per un progetto di pochi file è la struttura più semplice.
-```
-ising.py           fisica: energia, Metropolis, osservabili (la "libreria")
-plotting.py        grafici e animazioni
-simulazione.py     lancia le simulazioni e salva le storie in data/
-creazione_gifs.py  trasforma le storie in GIF (salta quelle già fatte)
-esplora.ipynb, visualizza.ipynb   notebook: provare e guardare i risultati
-test_ising.py      i test (pytest)
-data/              risultati, ignorati da git (si rigenerano dagli script)
-```
-Gli import sono diretti (`from ising import energy`) perché i file stanno nella stessa cartella. Script e notebook vanno lanciati dalla cartella del repo, così trovano `data/`. In `pyproject.toml`, `package = false` dice a uv che non è un pacchetto da installare, e `pythonpath = ["."]` fa trovare `ising.py` a pytest.
-
-## Il setup, spiegato
-
-### uv
-`uv` è il gestore di progetti Python (scritto in Rust, molto veloce). Sostituisce in un solo strumento `pip`, `venv`, `pyenv` e in parte `conda`:
-- **scarica la versione di Python** giusta (qui la 3.12, scritta in `.python-version`) senza toccare il Python di sistema (3.14);
-- **crea un ambiente virtuale** `.venv/`: una cartella con un Python e dei pacchetti solo per questo progetto, così progetti diversi non si rompono a vicenda (mai installare pacchetti "globalmente");
-- **installa le dipendenze** e ne fissa le versioni esatte in `uv.lock`, così chiunque (o tu tra un anno, o un cluster) ricrea lo stesso ambiente con `uv sync`.
-
-Comandi usati:
-- `uv init <nome> --python 3.12`: crea il progetto (`pyproject.toml`, `.python-version`, `.gitignore`, `git init`);
-- `uv add <pacchetto>`: aggiunge una dipendenza a `pyproject.toml` e la installa;
-- `uv add --dev <pacchetto>`: dipendenza solo per lo sviluppo (test, linter), non serve per far girare il codice;
-- `uv run <comando>`: esegue il comando dentro `.venv`, senza doverlo "attivare".
-
-### I file del progetto
-- `pyproject.toml`: la carta d'identità del progetto (nome, versione Python, dipendenze). È lo standard di Python moderno.
-- `uv.lock`: versioni esatte di tutto, anche delle dipendenze delle dipendenze. Non si modifica a mano; va in git.
-- `.python-version`: la versione di Python che uv usa qui.
-- `.venv/`: l'ambiente installato. **Non** va in git (è nel `.gitignore`): si ricrea con `uv sync`.
-
-### Le librerie
-Dipendenze del codice:
-- **numpy**: array n-dimensionali e operazioni vettorizzate (il reticolo di spin è un array L×L). Base di tutto il Python scientifico.
-- **torch** (PyTorch): reti neurali. Fa tre cose: tensori come numpy ma anche su GPU, **autograd** (calcola da solo i gradienti, cioè la backpropagation) e i mattoni per costruire e addestrare reti (`torch.nn`, ottimizzatori). È lo standard nella ricerca ML insieme a JAX. Qui gira su CPU: la GPU del portatile (MX150, 2 GB) è troppo piccola.
-- **matplotlib**: grafici (energia e magnetizzazione vs temperatura, configurazioni, curve di loss).
-
-Dipendenze di sviluppo:
-- **pytest**: esegue i test. Trova le funzioni `test_*` nei file `test_*.py` e controlla gli `assert`. I test sono il modo per dimostrare che il codice è corretto (es. energia esatta di configurazioni note, T_c di Onsager).
-- **ruff**: linter e formatter: segnala errori e sistema lo stile del codice (`uv run ruff check .`, `uv run ruff format .`).
-- **ipykernel**: permette a VS Code di usare `.venv` come kernel dei notebook Jupyter (`.ipynb`).
-
-### VS Code
-Editor, con le estensioni Python, Pylance (completamento e controllo dei tipi), Jupyter (notebook dentro l'editor) e Ruff. Interprete: `Ctrl+Shift+P` → "Python: Select Interpreter" → `.venv`.
-
-### git e GitHub
-`git` tiene la storia del codice (ogni commit è una versione); `gh` è la CLI di GitHub (crea il repo, apre PR). Il repo è privato finché non è pronto per la candidatura.
+numpy, numba (JIT for the Monte Carlo loops), matplotlib, PyTorch (CPU); pytest and ruff for development. Flat layout, no package: `pyproject.toml` sets `package = false` and `pythonpath = ["."]` for pytest.

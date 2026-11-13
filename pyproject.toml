@@ -15,10 +15,10 @@ dependencies = [
 ]
 
 [tool.uv]
-package = false  # niente pacchetto: i file stanno tutti nella cartella principale
+package = false  # no package: all files live in the repo root
 
 [tool.pytest.ini_options]
-pythonpath = ["."]  # cosi' test_ising.py trova ising.py
+pythonpath = ["."]  # so that test_ising.py finds ising.py
 
 [dependency-groups]
 dev = [
