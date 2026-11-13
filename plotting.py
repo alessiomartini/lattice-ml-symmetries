@@ -118,3 +118,27 @@ def plot_osservabili(t, e, m, c, chi, T, J, axes=None):
     fig.suptitle(rf"T = {T:g}    J = {J:g}    ($T_c \approx 2.269$)")
     fig.tight_layout()
     return fig
+
+
+def plot_mappe_TL(temperature, lati, osservabili, axes=None):
+    """Quattro mappe di colore: asse x = temperatura, asse y = L, colore = osservabile.
+    osservabili: dict {nome: array (len(lati), len(temperature))}, al massimo 4 voci.
+    Le celle NaN restano bianche. Ritorna la figura."""
+    if axes is None:
+        fig, axes = plt.subplots(2, 2, figsize=(12, 7), sharex=True, sharey=True)
+    fig = axes.ravel()[0].figure
+    righe = np.arange(len(lati))  # L su righe equispaziate (8, 16, 32, 64 non sono lineari)
+    for ax, (nome, z) in zip(axes.ravel(), osservabili.items()):
+        # shading="nearest": ogni cella e' centrata sul suo T, anche se le T non sono equispaziate
+        mappa = ax.pcolormesh(temperature, righe, z, shading="nearest", cmap="viridis")
+        ax.figure.colorbar(mappa, ax=ax, label=nome)
+        ax.axvline(2.269, color="white", ls="--", lw=1)  # T_c di Onsager
+        ax.set_title(nome)
+        ax.set_yticks(righe, [str(L) for L in lati])
+    for ax in axes[-1]:
+        ax.set_xlabel("temperatura T")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("L")
+    fig.suptitle(r"osservabili all'equilibrio vs (T, L)    (linea tratteggiata: $T_c \approx 2.269$)")
+    fig.tight_layout()
+    return fig
