@@ -105,6 +105,39 @@ def magnetization(spins):
     return M
 
 
+# big difference between wolff and metropolis is that metropolis has a local updating rule (single spin flip)
+# while wolff has a cluster updating rule (flip all spins in a cluster): non-local update
 def wolff_step(spins, beta, J, rng):
     # Wolff cluster algorithm: Metropolis is too slow close to the critical point.
-    raise NotImplementedError  # TODO (Alessio)
+    L = spins.shape[0] # as usual
+    # vector that contains the indices of the spins that are part of the cluster, it will be filled by the algorithm
+    # extract 2 random numbers between 0 and L
+    i, j = rng.integers(0, L, size=2)
+    indices = [[i, j]]
+    # boolean 2d array to remember which spins have been added to the cluster
+    visited = np.zeros((L, L), dtype=bool)
+    visited[i, j] = True
+
+    for index in indices: # i believe that this works. appending a new element before the loop ends, makes it pick the new elements as well
+        i, j = index
+        for k in range(4):  # span over 4 nearest neighbours
+            if k == 0:
+                ni, nj = (i - 1) % L, j  # up
+            elif k == 1:
+                ni, nj = (i + 1) % L, j  # down
+            elif k == 2:
+                ni, nj = i, (j - 1) % L  # left
+            else:
+                ni, nj = i, (j + 1) % L  # right
+
+            if (spins[i,j]*spins[ni,nj] == 1) and (rng.random() < 1-np.exp(-2*beta * J)) and (visited[ni,nj] == False): # does rng.random extract between 0 and 1? yes
+                indices.append([ni,nj])
+                visited[ni, nj] = True
+                # i think i might be double counting some spins, but that is what we want
+    
+    # flip all spins in the cluster
+    for index in indices:
+        i, j = index
+        spins[i, j] *= -1
+    
+    return spins, len(indices)
