@@ -30,6 +30,13 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 ## Idee
 - [x] Eccitazioni a vita lunga (`05_long_lived_excitations.ipynb`): locale ~3 sweep, dominio ∝ area, nastro avvolto ~L^4, onda conservata (Kawasaki) τ ∝ 1/k²
 - [ ] Dopo la candidatura: XY 3D e U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
+- [ ] Entropia termodinamica S(T) da c: S(T) = ln 2 - ∫_T^∞ c/T' dT', confronto con l'esatto di Onsager
+- [ ] Entropia di entanglement della catena quantistica 1D in campo trasverso (duale dell'Ising 2D classico): a T_c cresce come (c/3) log L con c = 1/2
+- [ ] Mutua informazione classica tra due metà del reticolo (analogo classico dell'entanglement), vs T e L
+- [ ] Classificatore Z2-invariante per costruzione (output simmetrizzato f(s) + f(-s), o input invarianti) invece dell'augmentation
+- [ ] Classificatore: uscita media vs T per vari L, incrocio a 0.5 come stima di T_c e scaling con L; cosa ha imparato la rete (pesi del primo strato ~ |m|?)
+- [ ] Eccitazioni a vita lunga: misurare z del nastro avvolto con più L e più run; esponente di Allen-Cahn a varie T; esperimenti analoghi (stringhe, loop di Wilson) nel gauge Z2 3D (simmetria 1-form)
+- [ ] Metropolis z preciso a T_c: serie molto più lunghe (z atteso 2.17, misurato 1.4-1.5 con 15000 sweep)
 
 ## Decisioni e cose provate
 - Il codice lo scrive Alessio (scopo: mostrare le sue skill); Claude spiega e rivede; il contorno (animazioni, grafici, script di IO, documentazione) lo fa Claude.
