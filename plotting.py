@@ -142,3 +142,21 @@ def plot_mappe_TL(temperature, lati, osservabili, axes=None):
     fig.suptitle(r"osservabili all'equilibrio vs (T, L)    (linea tratteggiata: $T_c \approx 2.269$)")
     fig.tight_layout()
     return fig
+
+
+def plot_superfici_TL(temperature, lati, osservabili):
+    """Quattro superfici 3D: x = temperatura, y = log2(L), z = osservabile.
+    osservabili: dict {nome: array (len(lati), len(temperature))}. Ritorna la figura."""
+    fig = plt.figure(figsize=(13, 10))
+    TT, LL = np.meshgrid(temperature, np.log2(lati))  # log2(L): 8, 16, 32, 64 equispaziati
+    for n, (nome, z) in enumerate(osservabili.items()):
+        ax = fig.add_subplot(2, 2, n + 1, projection="3d")
+        ax.plot_surface(TT, LL, z, cmap="viridis", edgecolor="k", linewidth=0.3, alpha=0.9)
+        ax.set_xlabel("T")
+        ax.set_ylabel("L")
+        ax.set_yticks(np.log2(lati), [str(L) for L in lati])
+        ax.set_title(nome)
+        ax.view_init(elev=25, azim=-60)
+    fig.suptitle(r"osservabili all'equilibrio vs (T, L)    ($T_c \approx 2.269$)")
+    fig.tight_layout()
+    return fig
