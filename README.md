@@ -11,7 +11,8 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 - **Long-lived excitations** (notebook 05): a local fluctuation relaxes in ~3 sweeps; a domain of the other vacuum lives ∝ its area; a domain wall wrapping the torus lives far longer (~L^4); with conserved (Kawasaki) dynamics a magnetization wave decays as τ ∝ 1/k² (hydrodynamic diffusion).
 - **Phase classifier** (notebook 04): a Z2-invariant network trained on raw configurations reaches 82–96% test accuracy for L = 8–64 and locates T_c within 1–2%.
 - **Model size and symmetry** (notebook 06): unconstrained networks (1k–260k parameters) plateau at ~91% and overfit; weight decay, longer training, batch size and dropout do not help. A 13-parameter network with translation and Z2 invariance built in reaches 94%, as the hand-built |m| classifier.
-- Next: unsupervised PCA / autoencoder (PyTorch), then the 3D Z₂ gauge theory with Wilson loops and a gauge-invariant network. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
+- **Unsupervised** (notebook 07): PCA finds the magnetization (PC1 ∝ m, correlation 1.00); clustering the PCA or autoencoder embedding (k-means + silhouette) finds 3 clusters, +m₀, −m₀ and disordered: 3 states, i.e. 2 phases once the Z2 symmetry identifies the two ordered ones.
+- Next: the 3D Z₂ gauge theory with Wilson loops and a gauge-invariant network. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
 
 ## Files
 
@@ -30,6 +31,7 @@ critical_slowing_down.py        τ_int vs L at T_c, Metropolis vs Wolff (figures
 04_classification.ipynb         supervised phase classifier (PyTorch, work in progress)
 05_long_lived_excitations.ipynb which perturbations live long: local, domains, wrapping walls, conserved charge
 06_model_size.ipynb             how big should the network be: width scan, one-neuron |m| solution, weight decay, noise, translation invariance
+07_unsupervised.ipynb           PCA, autoencoder, k-means clustering of the embedding: how many states and phases
 figures/                        figures produced by notebooks 03-06 and critical_slowing_down.py
 data/                           simulation output (not in git, regenerate with simulate.py)
 ```
