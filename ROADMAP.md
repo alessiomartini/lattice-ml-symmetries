@@ -46,6 +46,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-14: `dataset.py` con train/val/test (60/20/20 nel tempo); notebook 04 aggiornato (val per le curve, test una volta); notebook 06: reti libere ~91% e overfitting, |m| a mano 94%, rete invariante per traslazione + Z2 con 13 parametri 94%; niente grokking con weight decay; rumore (batch, dropout) non aiuta.
 - 2026-11-13: classificatore per L = 8, 16, 32, 64: accuratezza sul test 82%, 88%, 91%, 96%; incrocio a 0.5 a T = 2.26-2.30; curve di apprendimento (loss train/test, accuratezza per epoca): overfitting dopo ~3-5 epoche.
 - 2026-11-13: notebook 04 sistemato (L, nomi X_train/X_test, batch 64, rimescolamento) e reso Z2-invariante (sigmoid((f(s)+f(-s))/2)); L=32: accuratezza sul test 92%, uscita 0.5 a T ≈ 2.27 (`figures/classifier_output.png`).
 - 2026-11-13: `dataset.py` per il classificatore (split nel tempo, augmentation Z2); notebook 05 sulle eccitazioni a vita lunga (Kawasaki scritto da Claude nel notebook, su richiesta) con figure `domain_lifetime`, `stripe_vs_square`, `conserved_diffusion`.
