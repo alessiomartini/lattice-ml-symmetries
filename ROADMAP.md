@@ -46,6 +46,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-15: ristrutturato nello stile di Iqbal/Zhdanov: `models.py` (classi nn.Module, baseline vs invariante con un flag), `training.py` (fit condiviso), `train_classifier.py` (argparse, riproduce le figure), `test_models.py` (invarianza Z2 e traslazioni, 9 test); notebook 04 e 06 importano il codice condiviso; README con tabelle file | purpose.
 - 2026-11-14: notebook 07: PCA (PC1 = m), autoencoder 2D, k-means + silhouette: 3 cluster (+m0, -m0, disordinato) = 2 fasi modulo Z2. Da non standardizzare PC2 (rumore).
 - 2026-11-14: `dataset.py` con train/val/test (60/20/20 nel tempo); notebook 04 aggiornato (val per le curve, test una volta); notebook 06: reti libere ~91% e overfitting, |m| a mano 94%, rete invariante per traslazione + Z2 con 13 parametri 94%; niente grokking con weight decay; rumore (batch, dropout) non aiuta.
 - 2026-11-13: classificatore per L = 8, 16, 32, 64: accuratezza sul test 82%, 88%, 91%, 96%; incrocio a 0.5 a T = 2.26-2.30; curve di apprendimento (loss train/test, accuratezza per epoca): overfitting dopo ~3-5 epoche.

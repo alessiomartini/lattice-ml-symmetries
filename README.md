@@ -16,25 +16,41 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 
 ## Files
 
-```
-ising.py                        physics: energy, Metropolis, Wolff, magnetization
-analysis.py                     integrated autocorrelation time
-dataset.py                      spin configurations + phase labels as PyTorch tensors: train/val/test split in time, Z2-augmented
-plotting.py                     plots and animations
-test_ising.py                   tests: exact energies of known configurations, local vs global ΔE
-simulate.py                     runs Metropolis on the (L, T, initial state) grid, saves data/*.npz
-make_gifs.py                    turns every saved history into a GIF (spins + link energies)
-critical_slowing_down.py        τ_int vs L at T_c, Metropolis vs Wolff (figures/critical_slowing_down.png)
-01_energy_and_metropolis.ipynb  energy of known configurations, first Metropolis snapshots
-02_time_series.ipynb            e, m, c, χ vs time for a few runs (thermalization, domains, critical slowing down)
-03_observables_vs_T_L.ipynb     equilibrium analysis: thermalization cut, τ_int, jackknife, Onsager, figures
-04_classification.ipynb         supervised phase classifier (PyTorch, work in progress)
-05_long_lived_excitations.ipynb which perturbations live long: local, domains, wrapping walls, conserved charge
-06_model_size.ipynb             how big should the network be: width scan, one-neuron |m| solution, weight decay, noise, translation invariance
-07_unsupervised.ipynb           PCA, autoencoder, k-means clustering of the embedding: how many states and phases
-figures/                        figures produced by notebooks 03-06 and critical_slowing_down.py
-data/                           simulation output (not in git, regenerate with simulate.py)
-```
+**Library** (imported by everything else)
+
+| file | purpose |
+|------|---------|
+| `ising.py` | physics: energy, Metropolis, Wolff, magnetization (numba) |
+| `analysis.py` | integrated autocorrelation time |
+| `dataset.py` | spin configurations + phase labels as PyTorch tensors: train/val/test split in time, Z2-augmented |
+| `models.py` | classifiers with symmetries built in: `Z2Invariant`, `TranslationInvariant`, `make_classifier` (baseline vs invariant by a flag) |
+| `training.py` | training loop shared by notebooks and scripts (AdamW, BCE, validation every epoch) |
+| `plotting.py` | plots and animations |
+
+**Scripts** (reproduce data and figures from the command line)
+
+| file | purpose |
+|------|---------|
+| `simulate.py` | Metropolis on the (L, T, initial state) grid, saves `data/*.npz` |
+| `critical_slowing_down.py` | τ_int vs L at T_c, Metropolis vs Wolff |
+| `train_classifier.py` | supervised classifier for several L: learning curves and output vs T |
+| `make_gifs.py` | GIFs of the time evolution (spins + link energies) |
+
+**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations).
+
+**Notebooks** (exploration and explanations, in reading order)
+
+| file | purpose |
+|------|---------|
+| `01_energy_and_metropolis.ipynb` | energy of known configurations, first Metropolis snapshots |
+| `02_time_series.ipynb` | e, m, c, χ vs time (thermalization, domains, critical slowing down) |
+| `03_observables_vs_T_L.ipynb` | equilibrium analysis: thermalization cut, τ_int, jackknife, Onsager |
+| `04_classification.ipynb` | supervised phase classifier |
+| `05_long_lived_excitations.ipynb` | which perturbations live long: local, domains, wrapping walls, conserved charge |
+| `06_model_size.ipynb` | network size, one-neuron \|m\| solution, weight decay, noise, translation invariance |
+| `07_unsupervised.ipynb` | PCA, autoencoder, clustering: how many states and phases |
+
+`figures/` holds the figures, `data/` the simulation output (not in git, regenerate with `simulate.py`).
 
 ## How to run
 
@@ -45,6 +61,8 @@ uv sync                      # creates .venv with the exact versions in uv.lock 
 uv run pytest -v             # tests
 uv run python simulate.py    # all simulations (~30 min, ~450 MB in data/)
 uv run python make_gifs.py   # optional: GIFs of the time evolution
+uv run python critical_slowing_down.py   # figures/critical_slowing_down.png
+uv run python train_classifier.py        # figures/classifier_*.png (see --help)
 ```
 
 Then open the notebooks with the `.venv` kernel and run them in order. Scripts and notebooks must be run from the repo folder so that they find `data/`.
