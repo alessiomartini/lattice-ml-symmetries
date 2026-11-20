@@ -22,6 +22,16 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [ ] Test di invarianza di gauge
 - [ ] CNN vs rete gauge-invariante (ablazione)
 
+## Tappa 2b: ML da zero e φ⁴ O(2) 3D (scelta di Alessio, 2026-11-20)
+Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-fisica.md). Struttura pronta (funzioni con docstring, ancora `NotImplementedError`).
+- [x] Struttura: `numpy_ml.py` + `10_ml_from_scratch_numpy.ipynb`, `phi4.py` + `11_phi4_o2_3d.ipynb`
+- [ ] ML da zero (numpy): gradient check, regressione logistica (fallisce sugli spin grezzi per Z2) e MLP con backprop a mano
+- [ ] ML da zero: PCA (SVD) + k-means; RBM con CD-k (istogrammi di e, m vs Monte Carlo); Q-learning tabellare su Ising 3x3
+- [ ] φ⁴: azione, ΔS locale, Metropolis + overrelaxation + Wolff (numba) con test (λ = 0 gaussiano esatto, λ → ∞ = XY)
+- [ ] φ⁴: verifica con l'XY, incroci di Binder a 2κ = β_c = 0.4541655 (cond-mat/0504173)
+- [ ] φ⁴: |M|, χ, Binder, helicity modulus, |φ|, densità di vortici vs κ e λ
+- [ ] φ⁴: classificatore O(2)-invariante vs baseline (ablazione) + PCA
+
 ## Consegna (3-5 dic)
 - [ ] README in inglese con figure riproducibili
 - [ ] Pagina "cosa ho imparato / cosa non ha funzionato"
@@ -31,7 +41,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [x] Histogram reweighting (Ferrenberg-Swendsen 1988) dai dati a T = 2.27: c(T), χ(T) continui, picchi per ogni L (notebook 09)
 - [ ] Reweighting: multi-istogramma su tutte le T, h ≠ 0 e zeri di Lee-Yang, Wang-Landau per g(E)
 - [x] Eccitazioni a vita lunga (`05_long_lived_excitations.ipynb`): locale ~3 sweep, dominio ∝ area, nastro avvolto ~L^4, onda conservata (Kawasaki) τ ∝ 1/k²
-- [ ] Dopo la candidatura: XY 3D e U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
+- [ ] Dopo la candidatura: φ⁴ con link di gauge e β_g (Higgs abeliano, dualità particella-vortice), fugacità dei vortici (Villain), scala di rottura della 1-forma; U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
 - [ ] Entropia termodinamica S(T) da c: S(T) = ln 2 - ∫_T^∞ c/T' dT', confronto con l'esatto di Onsager
 - [ ] Entropia di entanglement della catena quantistica 1D in campo trasverso (duale dell'Ising 2D classico): a T_c cresce come (c/3) log L con c = 1/2
 - [ ] Mutua informazione classica tra due metà del reticolo (analogo classico dell'entanglement), vs T e L
@@ -48,6 +58,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-20: domande di fisica di Alessio riassunte in `docs/2026-11-20-domande-fisica.md` (con due correzioni: dinamica di Metropolis = modello A, quindi il notebook 05 è fisico; Dirichlet su scatola = S^d, Alessio aveva ragione). Struttura della tappa 2b: `numpy_ml.py` + notebook 10 (supervised, unsupervised + generativo, RL), `phi4.py` + notebook 11 (φ⁴ O(2) 3D, "XY" = φ⁴ in questo repo).
 - 2026-11-20: da oggi Claude scrive tutto (scelta di Alessio), CLAUDE.md aggiornato. Notebook 09 + `analysis.reweight` + `test_analysis.py` (esatto su 4x4): reweighting dalle serie Wolff a T = 2.27; χ_max ∝ L^1.72, incroci di Binder 2.265-2.270, T_c dal fit 1/L dei picchi di χ 2.264; finestra 1/√N, a L = 64 fallisce già a ΔT = ±0.07.
 - 2026-11-19: `08_gauge_z2_3d.ipynb` (scheletro di Claude: termalizzazione, plaquette vs beta, test di invarianza di gauge, Wilson loop area/perimetro; ablazione ML da fare). Aspetta `gauge.py` di Alessio (contratto delle funzioni nella prima cella).
 - 2026-11-15: ristrutturato nello stile di Iqbal/Zhdanov: `models.py` (classi nn.Module, baseline vs invariante con un flag), `training.py` (fit condiviso), `train_classifier.py` (argparse, riproduce le figure), `test_models.py` (invarianza Z2 e traslazioni, 9 test); notebook 04 e 06 importano il codice condiviso; README con tabelle file | purpose.
