@@ -13,7 +13,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 - **Model size and symmetry** (notebook 06): unconstrained networks (1k–260k parameters) plateau at ~91% and overfit; weight decay, longer training, batch size and dropout do not help. A 13-parameter network with translation and Z2 invariance built in reaches 94%, as the hand-built |m| classifier.
 - **Unsupervised** (notebook 07): PCA finds the magnetization (PC1 ∝ m, correlation 1.00); clustering the PCA or autoencoder embedding (k-means + silhouette) finds 3 clusters, +m₀, −m₀ and disordered: 3 states, i.e. 2 phases once the Z2 symmetry identifies the two ordered ones.
 - **Histogram reweighting** (notebook 09): from one Wolff run per L at T = 2.27, continuous c(T), χ(T) and Binder cumulant; χ_max ∝ L^1.72 (exact 7/4), Binder crossings at T = 2.265, 2.268, 2.270 (Onsager 2.2692); the usable window shrinks as 1/√N and fails visibly at L = 64, ΔT = ±0.07.
-- **3D Z₂ gauge theory** (notebook 08): Metropolis on the links; the plaquette at β_c = 0.761 matches the exact duality with the 3D Ising model (0.949 vs 0.9486); Wilson loops follow the area law at β = 0.4 (string tension 0.94, strong coupling 0.97) and the perimeter law at β = 1; gauge invariance tested exactly.
+- **3D Z₂ gauge theory** (notebook 08): Metropolis on the links; the plaquette at β_c = 0.761 agrees with the exact duality with the 3D Ising model within ~0.5% at L = 8 (cold start 0.949, hot 0.955, duality 0.9486; naive errors); Wilson loops follow the area law at β = 0.4 (string tension 0.94, strong coupling 0.97) and the perimeter law at β = 1; gauge invariance tested exactly.
 - Next: CNN vs gauge-invariant network on the gauge configurations. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
 
 ## Files
