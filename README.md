@@ -1,6 +1,6 @@
 # lattice-ml-symmetries
 
-Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) and machine learning to recognise phases and symmetries, including generalized (1-form) symmetries.
+Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) and machine learning to recognise phases and symmetries, including generalized (1-form) symmetries. [siamo davvero riusciti a cercare le 1-form symemtries? come?]
 
 ![Equilibrium observables of the 2D Ising model vs temperature, with Onsager's exact solution](figures/observables_vs_T.png)
 

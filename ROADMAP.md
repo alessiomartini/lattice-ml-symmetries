@@ -28,6 +28,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [ ] Repo pubblico, link in CV e lettera
 
 ## Idee
+- [ ] Histogram reweighting (Ferrenberg-Swendsen 1988) dai dati a T = 2.27: c(T), χ(T) continui, picchi per ogni L (scrive Alessio); poi multi-istogramma, zeri di Lee-Yang, Wang-Landau per g(E)
 - [x] Eccitazioni a vita lunga (`05_long_lived_excitations.ipynb`): locale ~3 sweep, dominio ∝ area, nastro avvolto ~L^4, onda conservata (Kawasaki) τ ∝ 1/k²
 - [ ] Dopo la candidatura: XY 3D e U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
 - [ ] Entropia termodinamica S(T) da c: S(T) = ln 2 - ∫_T^∞ c/T' dT', confronto con l'esatto di Onsager
