@@ -2,10 +2,12 @@
 import numpy as np
 
 from gauge import (
+    center_transform,
     delta_action,
     init_links,
     metropolis_sweep,
     plaquette_average,
+    polyakov_loop,
     random_gauge_transform,
     wilson_loop,
 )
@@ -65,3 +67,19 @@ def test_strong_coupling():
         metropolis_sweep(links, beta, rng)
     p = [plaquette_average(metropolis_sweep(links, beta, rng)) for _ in range(1000)]
     assert abs(np.mean(p) - np.tanh(beta)) < 0.01
+
+
+def test_center_symmetry():
+    # 1-form symmetry: action and contractible loops unchanged, Polyakov loops flip sign,
+    # and a gauge transformation cannot do that (it leaves P unchanged)
+    rng = np.random.default_rng(3)
+    links = init_links(L, cold=False, rng=rng)
+    for mu in range(3):
+        c = center_transform(links, mu=mu, x0=1)
+        assert plaquette_average(c) == plaquette_average(links)
+        for R, T in [(1, 2), (2, 2), (2, 3)]:
+            assert wilson_loop(c, R, T) == wilson_loop(links, R, T)
+        assert polyakov_loop(c, mu) == -polyakov_loop(links, mu)
+        assert polyakov_loop(random_gauge_transform(links, rng), mu) == polyakov_loop(links, mu)
+    # cold start: every Polyakov loop is +1; one centre flip makes it -1
+    assert polyakov_loop(center_transform(init_links(L))) == -1.0

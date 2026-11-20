@@ -20,6 +20,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 ## Tappa 2: gauge Z₂ in 3D (20 nov - 3 dic)
 - [x] Simulazione gauge Z₂ 3D, Wilson loop (area/perimetro): `gauge.py` (Claude), notebook `08_gauge_z2_3d.ipynb` eseguito
 - [x] Test di invarianza di gauge (`test_gauge.py`)
+- [x] Simmetria 1-forma: flip di centro, Polyakov loop, ⟨|P|⟩ vs β per L = 4, 6, 8 (notebook 08, sezione 5)
 - [ ] CNN vs rete gauge-invariante (ablazione)
 
 ## Tappa 2b: ML da zero e φ⁴ O(2) 3D (scelta di Alessio, 2026-11-20)
@@ -58,6 +59,7 @@ Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-f
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-20: simmetria 1-forma nel notebook 08: `center_transform` e `polyakov_loop` in `gauge.py`, test (azione e loop contraibili invariati, P → −P, una trasformazione di gauge non lo fa); ⟨|P|⟩ ~ 1/L nella fase confinata e → 1 in quella deconfinata, due vuoti degeneri P = ±1 a β = 1. Distinzione chiarita: invarianza di gauge = ridondanza, simmetria 1-forma = simmetria fisica.
 - 2026-11-20: `gauge.py` (Metropolis sui link, Wilson loop, trasformazione di gauge) + `test_gauge.py` (5 test: ΔS locale = globale, invarianza esatta, tanh β) + notebook 08 eseguito (L=8): plaquette a β_c 0.949 (freddo) / 0.955 (caldo) contro 0.9486 dalla dualità con Ising 3D, accordo entro ~0.5% a L=8; β=0.4 legge dell'area con σ ≈ 0.9 ± 0.1 (strong coupling 0.97); β=1 legge del perimetro. Da fare: ablazione CNN vs rete gauge-invariante, rapporti di Creutz, più L.
 - 2026-11-20: domande di fisica di Alessio riassunte in `docs/2026-11-20-domande-fisica.md` (con due correzioni: dinamica di Metropolis = modello A, quindi il notebook 05 è fisico; Dirichlet su scatola = S^d, Alessio aveva ragione). Struttura della tappa 2b: `numpy_ml.py` + notebook 10 (supervised, unsupervised + generativo, RL), `phi4.py` + notebook 11 (φ⁴ O(2) 3D, "XY" = φ⁴ in questo repo).
 - 2026-11-20: da oggi Claude scrive tutto (scelta di Alessio), CLAUDE.md aggiornato. Notebook 09 + `analysis.reweight` + `test_analysis.py` (esatto su 4x4): reweighting dalle serie Wolff a T = 2.27; χ_max ∝ L^1.72, incroci di Binder 2.265-2.270, T_c dal fit 1/L dei picchi di χ 2.264; finestra 1/√N, a L = 64 fallisce già a ΔT = ±0.07.

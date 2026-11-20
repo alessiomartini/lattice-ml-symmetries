@@ -119,6 +119,36 @@ def metropolis_sweep(links, beta, rng):
     return links
 
 
+def polyakov_loop(links, mu=2):
+    """<P>: product of the L links along a straight line that wraps the torus in direction mu,
+    averaged over the L^2 starting points in the transverse plane.
+
+    P is a closed loop, so it is gauge invariant, but it is not contractible: it is not the boundary
+    of any surface, so the 1-form (centre) symmetry below can act on it.
+    """
+    return np.prod(links[mu], axis=mu, dtype=np.int64).mean()
+
+
+def center_transform(links, mu=2, x0=0):
+    """1-form (centre) symmetry: flip every link U_mu(x) with x_mu = x0, i.e. all links of direction mu
+    that cross the plane between x_mu = x0 and x0 + 1 (the input is not changed).
+
+    - A plaquette in a plane (mu, nu) containing a flipped link contains exactly two of them
+      (U_mu(x) and U_mu(x + nu), both at x_mu = x0): the action is unchanged. Same for every
+      contractible Wilson loop: it crosses the plane as many times forwards as backwards.
+    - A Polyakov loop along mu crosses the plane once: P -> -P.
+    - A gauge transformation leaves P unchanged, so this is not a gauge transformation: it is a
+      physical symmetry, whose charged objects are lines (1-dimensional), hence "1-form" (Gaiotto,
+      Kapustin, Seiberg, Willett 2015). Its order parameter is P: <|P|> ~ 0 in the confined phase
+      (symmetry unbroken), ~ 1 in the deconfined phase (symmetry spontaneously broken).
+    """
+    out = links.copy()
+    idx = [mu, slice(None), slice(None), slice(None)]
+    idx[1 + mu] = x0
+    out[tuple(idx)] *= -1
+    return out
+
+
 def random_gauge_transform(links, rng):
     """New links U_mu(x) -> G(x) U_mu(x) G(x + mu) with random G(x) = +-1 (the input is not changed)."""
     G = rng.choice(np.array([-1, 1], dtype=np.int8), size=links.shape[1:])

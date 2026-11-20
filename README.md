@@ -14,6 +14,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 - **Unsupervised** (notebook 07): PCA finds the magnetization (PC1 ∝ m, correlation 1.00); clustering the PCA or autoencoder embedding (k-means + silhouette) finds 3 clusters, +m₀, −m₀ and disordered: 3 states, i.e. 2 phases once the Z2 symmetry identifies the two ordered ones.
 - **Histogram reweighting** (notebook 09): from one Wolff run per L at T = 2.27, continuous c(T), χ(T) and Binder cumulant; χ_max ∝ L^1.72 (exact 7/4), Binder crossings at T = 2.265, 2.268, 2.270 (Onsager 2.2692); the usable window shrinks as 1/√N and fails visibly at L = 64, ΔT = ±0.07.
 - **3D Z₂ gauge theory** (notebook 08): Metropolis on the links; the plaquette at β_c = 0.761 agrees with the exact duality with the 3D Ising model within ~0.5% at L = 8 (cold start 0.949, hot 0.955, duality 0.9486; naive errors); Wilson loops follow the area law at β = 0.4 (string tension ≈ 0.9 ± 0.1, strong coupling 0.97) and the perimeter law at β = 1; gauge invariance tested exactly.
+- **1-form (centre) symmetry** (notebook 08, section 5): flipping the links that cross a plane leaves the action and every contractible Wilson loop unchanged but flips the Polyakov loop P, which no gauge transformation can do. ⟨|P|⟩ is ~1/L in the confined phase and → 1 in the deconfined phase: the symmetry is spontaneously broken at β > β_c, like s → −s in the Ising model with lines instead of points.
 - Next: CNN vs gauge-invariant network on the gauge configurations. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
 
 ## Files
@@ -23,7 +24,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | file | purpose |
 |------|---------|
 | `ising.py` | physics: energy, Metropolis, Wolff, magnetization (numba) |
-| `gauge.py` | 3D Z₂ lattice gauge theory: links, Metropolis, plaquette, Wilson loops, gauge transformations |
+| `gauge.py` | 3D Z₂ lattice gauge theory: links, Metropolis, plaquette, Wilson and Polyakov loops, gauge and centre (1-form) transformations |
 | `analysis.py` | integrated autocorrelation time; histogram reweighting with jackknife errors |
 | `dataset.py` | spin configurations + phase labels as PyTorch tensors: train/val/test split in time, Z2-augmented |
 | `models.py` | classifiers with symmetries built in: `Z2Invariant`, `TranslationInvariant`, `make_classifier` (baseline vs invariant by a flag) |
@@ -39,7 +40,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | `train_classifier.py` | supervised classifier for several L: learning curves and output vs T |
 | `make_gifs.py` | GIFs of the time evolution (spins + link energies) |
 
-**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations), `test_analysis.py` (reweighting checked exactly on all 2¹⁶ states of a 4×4 lattice), `test_gauge.py` (local vs global ΔS, exact gauge invariance, strong coupling).
+**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations), `test_analysis.py` (reweighting checked exactly on all 2¹⁶ states of a 4×4 lattice), `test_gauge.py` (local vs global ΔS, exact gauge invariance, strong coupling, 1-form symmetry).
 
 **Notebooks** (exploration and explanations, in reading order)
 
