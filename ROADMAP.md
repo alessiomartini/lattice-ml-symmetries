@@ -28,7 +28,8 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [ ] Repo pubblico, link in CV e lettera
 
 ## Idee
-- [ ] Histogram reweighting (Ferrenberg-Swendsen 1988) dai dati a T = 2.27: c(T), χ(T) continui, picchi per ogni L (scrive Alessio); poi multi-istogramma, zeri di Lee-Yang, Wang-Landau per g(E)
+- [x] Histogram reweighting (Ferrenberg-Swendsen 1988) dai dati a T = 2.27: c(T), χ(T) continui, picchi per ogni L (notebook 09)
+- [ ] Reweighting: multi-istogramma su tutte le T, h ≠ 0 e zeri di Lee-Yang, Wang-Landau per g(E)
 - [x] Eccitazioni a vita lunga (`05_long_lived_excitations.ipynb`): locale ~3 sweep, dominio ∝ area, nastro avvolto ~L^4, onda conservata (Kawasaki) τ ∝ 1/k²
 - [ ] Dopo la candidatura: XY 3D e U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
 - [ ] Entropia termodinamica S(T) da c: S(T) = ln 2 - ∫_T^∞ c/T' dT', confronto con l'esatto di Onsager
@@ -40,13 +41,14 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [ ] Metropolis z preciso a T_c: serie molto più lunghe (z atteso 2.17, misurato 1.4-1.5 con 15000 sweep)
 
 ## Decisioni e cose provate
-- Il codice lo scrive Alessio (scopo: mostrare le sue skill); Claude spiega e rivede; il contorno (animazioni, grafici, script di IO, documentazione) lo fa Claude.
+- Chi scrive il codice: fino al 2026-11-19 la fisica la scriveva Alessio e Claude faceva il contorno; dal 2026-11-20 (scelta di Alessio) Claude scrive tutto, Alessio controlla, studia e fa domande.
 - Layout `src/` (pacchetto installabile) provato all'inizio, poi abbandonato il 2026-11-12: per un progetto di una persona con pochi file è più semplice tutto nella cartella principale.
 - Python 3.12 invece del 3.14 di sistema, per compatibilità delle librerie. CPU: la GPU MX150 (2 GB) è troppo piccola.
 - Bug noto (Alessio, 2026-11-12): in alcune simulazioni lo stato iniziale era inizializzato male. Prima della termalizzazione, ricontrollare l'inizializzazione (caldo = spin casuali, freddo = tutti allineati) e rifare le simulazioni coinvolte.
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-20: da oggi Claude scrive tutto (scelta di Alessio), CLAUDE.md aggiornato. Notebook 09 + `analysis.reweight` + `test_analysis.py` (esatto su 4x4): reweighting dalle serie Wolff a T = 2.27; χ_max ∝ L^1.72, incroci di Binder 2.265-2.270, T_c dal fit 1/L dei picchi di χ 2.264; finestra 1/√N, a L = 64 fallisce già a ΔT = ±0.07.
 - 2026-11-19: `08_gauge_z2_3d.ipynb` (scheletro di Claude: termalizzazione, plaquette vs beta, test di invarianza di gauge, Wilson loop area/perimetro; ablazione ML da fare). Aspetta `gauge.py` di Alessio (contratto delle funzioni nella prima cella).
 - 2026-11-15: ristrutturato nello stile di Iqbal/Zhdanov: `models.py` (classi nn.Module, baseline vs invariante con un flag), `training.py` (fit condiviso), `train_classifier.py` (argparse, riproduce le figure), `test_models.py` (invarianza Z2 e traslazioni, 9 test); notebook 04 e 06 importano il codice condiviso; README con tabelle file | purpose.
 - 2026-11-14: notebook 07: PCA (PC1 = m), autoencoder 2D, k-means + silhouette: 3 cluster (+m0, -m0, disordinato) = 2 fasi modulo Z2. Da non standardizzare PC2 (rumore).

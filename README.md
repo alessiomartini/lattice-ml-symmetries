@@ -12,6 +12,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 - **Phase classifier** (notebook 04): a Z2-invariant network trained on raw configurations reaches 82–96% test accuracy for L = 8–64 and locates T_c within 1–2%.
 - **Model size and symmetry** (notebook 06): unconstrained networks (1k–260k parameters) plateau at ~91% and overfit; weight decay, longer training, batch size and dropout do not help. A 13-parameter network with translation and Z2 invariance built in reaches 94%, as the hand-built |m| classifier.
 - **Unsupervised** (notebook 07): PCA finds the magnetization (PC1 ∝ m, correlation 1.00); clustering the PCA or autoencoder embedding (k-means + silhouette) finds 3 clusters, +m₀, −m₀ and disordered: 3 states, i.e. 2 phases once the Z2 symmetry identifies the two ordered ones.
+- **Histogram reweighting** (notebook 09): from one Wolff run per L at T = 2.27, continuous c(T), χ(T) and Binder cumulant; χ_max ∝ L^1.72 (exact 7/4), Binder crossings at T = 2.265, 2.268, 2.270 (Onsager 2.2692); the usable window shrinks as 1/√N and fails visibly at L = 64, ΔT = ±0.07.
 - Next: the 3D Z₂ gauge theory with Wilson loops and a gauge-invariant network. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
 
 ## Files
@@ -21,7 +22,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | file | purpose |
 |------|---------|
 | `ising.py` | physics: energy, Metropolis, Wolff, magnetization (numba) |
-| `analysis.py` | integrated autocorrelation time |
+| `analysis.py` | integrated autocorrelation time; histogram reweighting with jackknife errors |
 | `dataset.py` | spin configurations + phase labels as PyTorch tensors: train/val/test split in time, Z2-augmented |
 | `models.py` | classifiers with symmetries built in: `Z2Invariant`, `TranslationInvariant`, `make_classifier` (baseline vs invariant by a flag) |
 | `training.py` | training loop shared by notebooks and scripts (AdamW, BCE, validation every epoch) |
@@ -36,7 +37,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | `train_classifier.py` | supervised classifier for several L: learning curves and output vs T |
 | `make_gifs.py` | GIFs of the time evolution (spins + link energies) |
 
-**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations).
+**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations), `test_analysis.py` (reweighting checked exactly on all 2¹⁶ states of a 4×4 lattice).
 
 **Notebooks** (exploration and explanations, in reading order)
 
@@ -49,6 +50,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | `05_long_lived_excitations.ipynb` | which perturbations live long: local, domains, wrapping walls, conserved charge |
 | `06_model_size.ipynb` | network size, one-neuron \|m\| solution, weight decay, noise, translation invariance |
 | `07_unsupervised.ipynb` | PCA, autoencoder, clustering: how many states and phases |
+| `09_reweighting.ipynb` | histogram reweighting: Z and continuous c(T), χ(T), Binder cumulant from one run; finite-size scaling |
 
 `figures/` holds the figures, `data/` the simulation output (not in git, regenerate with `simulate.py`).
 
