@@ -26,8 +26,8 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 ## Tappa 2b: ML da zero e φ⁴ O(2) 3D (scelta di Alessio, 2026-11-20)
 Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-fisica.md). Struttura pronta (funzioni con docstring, ancora `NotImplementedError`).
 - [x] Struttura: `numpy_ml.py` + `10_ml_from_scratch_numpy.ipynb`, `phi4.py` + `11_phi4_o2_3d.ipynb`
-- [ ] ML da zero (numpy): gradient check, regressione logistica (fallisce sugli spin grezzi per Z2) e MLP con backprop a mano
-- [ ] ML da zero: PCA (SVD) + k-means; RBM con CD-k (istogrammi di e, m vs Monte Carlo); Q-learning tabellare su Ising 3x3
+- [x] ML da zero (numpy): gradient check, regressione logistica (spin grezzi 50%, input Z2-pari 84-91%) e MLP con backprop a mano (89%)
+- [x] ML da zero: PCA (corr(PC1, m) = 1.00) + k-means (3 cluster); RBM con CD-1 (e, |m| vicini al Monte Carlo, energia spostata di ~+0.04); Q-learning tabellare su Ising 3x3 (politica ottimale da 510/510 partenze)
 - [ ] φ⁴: azione, ΔS locale, Metropolis + overrelaxation + Wolff (numba) con test (λ = 0 gaussiano esatto, λ → ∞ = XY)
 - [ ] φ⁴: verifica con l'XY, incroci di Binder a 2κ = β_c = 0.4541655 (cond-mat/0504173)
 - [ ] φ⁴: |M|, χ, Binder, helicity modulus, |φ|, densità di vortici vs κ e λ
@@ -40,6 +40,7 @@ Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-f
 
 ## Idee
 - [x] Histogram reweighting (Ferrenberg-Swendsen 1988) dai dati a T = 2.27: c(T), χ(T) continui, picchi per ogni L (notebook 09)
+- [ ] RBM del notebook 10: ancora sotto-addestrata a T = 3.5 (errore di ricostruzione in calo a 300 epoche); più epoche o PCD, controllo della termalizzazione delle catene
 - [ ] Reweighting: multi-istogramma su tutte le T, h ≠ 0 e zeri di Lee-Yang, Wang-Landau per g(E)
 - [x] Eccitazioni a vita lunga (`05_long_lived_excitations.ipynb`): locale ~3 sweep, dominio ∝ area, nastro avvolto ~L^4, onda conservata (Kawasaki) τ ∝ 1/k²
 - [ ] Dopo la candidatura: φ⁴ con link di gauge e β_g (Higgs abeliano, dualità particella-vortice), fugacità dei vortici (Villain), scala di rottura della 1-forma; U(1) compatta; rete che impara una carica conservata; diffusione su config di Ising
@@ -59,6 +60,7 @@ Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-f
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-20: notebook 10 (ML da zero in numpy) implementato ed eseguito: `numpy_ml.py` + `test_numpy_ml.py` (gradient check, PCA, k-means, RBM, ambiente Ising 3x3, Q-learning vs BFS). La sola energia per sito (91%) batte l'MLP sugli spin grezzi (89%). Ricompensa -ΔE pura non distingue i cammini (si telescopizza): serve un costo per passo.
 - 2026-11-20: simmetria 1-forma nel notebook 08: `center_transform` e `polyakov_loop` in `gauge.py`, test (azione e loop contraibili invariati, P → −P, una trasformazione di gauge non lo fa); ⟨|P|⟩ ~ 1/L nella fase confinata e → 1 in quella deconfinata, due vuoti degeneri P = ±1 a β = 1. Distinzione chiarita: invarianza di gauge = ridondanza, simmetria 1-forma = simmetria fisica.
 - 2026-11-20: `gauge.py` (Metropolis sui link, Wilson loop, trasformazione di gauge) + `test_gauge.py` (5 test: ΔS locale = globale, invarianza esatta, tanh β) + notebook 08 eseguito (L=8): plaquette a β_c 0.949 (freddo) / 0.955 (caldo) contro 0.9486 dalla dualità con Ising 3D, accordo entro ~0.5% a L=8; β=0.4 legge dell'area con σ ≈ 0.9 ± 0.1 (strong coupling 0.97); β=1 legge del perimetro. Da fare: ablazione CNN vs rete gauge-invariante, rapporti di Creutz, più L.
 - 2026-11-20: domande di fisica di Alessio riassunte in `docs/2026-11-20-domande-fisica.md` (con due correzioni: dinamica di Metropolis = modello A, quindi il notebook 05 è fisico; Dirichlet su scatola = S^d, Alessio aveva ragione). Struttura della tappa 2b: `numpy_ml.py` + notebook 10 (supervised, unsupervised + generativo, RL), `phi4.py` + notebook 11 (φ⁴ O(2) 3D, "XY" = φ⁴ in questo repo).
