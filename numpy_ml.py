@@ -276,6 +276,19 @@ def bfs_min_flips(L=3):
     return dist
 
 
+def gridworld_step(state, action, n=5):
+    """Smallest RL environment: n x n grid, state = row * n + col, actions 0..3 = up, down, left, right.
+
+    Every move costs -1 (so the best return from a cell is minus the number of steps to the goal),
+    a move into a wall leaves the agent where it is, the episode ends in the corner (n-1, n-1).
+    Returns (next_state, reward, done), the same contract as `ising_env_step`, so `q_learning` runs on both.
+    """
+    r, c = divmod(state, n)
+    dr, dc = [(-1, 0), (1, 0), (0, -1), (0, 1)][action]
+    r, c = min(max(r + dr, 0), n - 1), min(max(c + dc, 0), n - 1)
+    return r * n + c, -1.0, (r, c) == (n - 1, n - 1)
+
+
 def greedy_flips(Q, step, start, max_steps=50):
     """Follow argmax Q from `start`; returns the number of flips to reach a ground state, or None if it does not."""
     s = start

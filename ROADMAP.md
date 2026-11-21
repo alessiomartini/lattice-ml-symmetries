@@ -1,6 +1,6 @@
 # Roadmap
 
-Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-simmetrie.md`. Pronto entro il 2026-12-03.
+Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-simmetrie.md`. **Chiuso il 2026-11-21 per la candidatura**: notebook 01-10 e 12 (il 11, φ⁴, è uno scheletro spostato in `later/`). Il resto è in "Dopo la candidatura".
 
 ## Tappa 0: setup
 - [x] VS Code + uv + PyTorch, progetto
@@ -21,22 +21,25 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 - [x] Simulazione gauge Z₂ 3D, Wilson loop (area/perimetro): `gauge.py` (Claude), notebook `08_gauge_z2_3d.ipynb` eseguito
 - [x] Test di invarianza di gauge (`test_gauge.py`)
 - [x] Simmetria 1-forma: flip di centro, Polyakov loop, ⟨|P|⟩ vs β per L = 4, 6, 8 (notebook 08, sezione 5)
-- [ ] CNN vs rete gauge-invariante (ablazione)
 
 ## Tappa 2b: ML da zero e φ⁴ O(2) 3D (scelta di Alessio, 2026-11-20)
 Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-fisica.md). Struttura pronta (funzioni con docstring, ancora `NotImplementedError`).
-- [x] Struttura: `numpy_ml.py` + `10_ml_from_scratch_numpy.ipynb`, `phi4.py` + `11_phi4_o2_3d.ipynb`
+- [x] Struttura: `numpy_ml.py` + `10_ml_from_scratch_numpy.ipynb`; `phi4.py` + `11_phi4_o2_3d.ipynb` (scheletro, ora in `later/`)
 - [x] ML da zero (numpy): gradient check, regressione logistica (spin grezzi 50%, input Z2-pari 84-91%) e MLP con backprop a mano (89%)
+- [x] `12_three_paradigms_numpy.ipynb` (2026-11-21): i tre paradigmi in una pagina (classificatore su |m|, e; PCA + k-means; Q-learning su griglia 5x5), `gridworld_step` + test
 - [x] ML da zero: PCA (corr(PC1, m) = 1.00) + k-means (3 cluster); RBM con CD-1 (e, |m| vicini al Monte Carlo, energia spostata di ~+0.04); Q-learning tabellare su Ising 3x3 (politica ottimale da 510/510 partenze)
+
+## Consegna (3-5 dic)
+- [x] README in inglese con figure (2026-11-21)
+- [x] Pagina "cosa ho imparato / cosa non ha funzionato": sezione 5 del notebook 10 e riassunti dei notebook 04, 06
+- [ ] Repo pubblico (decisione di Alessio, ancora privato), link in CV e lettera
+
+## Dopo la candidatura
+- [ ] CNN vs rete gauge-invariante sulle config gauge Z2 (ablazione)
 - [ ] φ⁴: azione, ΔS locale, Metropolis + overrelaxation + Wolff (numba) con test (λ = 0 gaussiano esatto, λ → ∞ = XY)
 - [ ] φ⁴: verifica con l'XY, incroci di Binder a 2κ = β_c = 0.4541655 (cond-mat/0504173)
 - [ ] φ⁴: |M|, χ, Binder, helicity modulus, |φ|, densità di vortici vs κ e λ
 - [ ] φ⁴: classificatore O(2)-invariante vs baseline (ablazione) + PCA
-
-## Consegna (3-5 dic)
-- [ ] README in inglese con figure riproducibili
-- [ ] Pagina "cosa ho imparato / cosa non ha funzionato"
-- [ ] Repo pubblico, link in CV e lettera
 
 ## Idee
 - [x] Histogram reweighting (Ferrenberg-Swendsen 1988) dai dati a T = 2.27: c(T), χ(T) continui, picchi per ogni L (notebook 09)
@@ -60,6 +63,7 @@ Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-f
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-21: progetto chiuso per la candidatura (notebook 01-10 e 12). Nuovo `12_three_paradigms_numpy.ipynb` (supervised: raw spins 50%, (|m|, e) 90%; unsupervised: PC1 = m, 3 cluster; RL: Q-learning su griglia 5x5, 24/24 cammini minimi) + `gridworld_step` e test; notebook 10 ri-eseguito senza errori; φ⁴ (`phi4.py`, notebook 11) spostato in `later/`; README con figure. Repo ancora privato.
 - 2026-11-20: notebook 10 (ML da zero in numpy) implementato ed eseguito: `numpy_ml.py` + `test_numpy_ml.py` (gradient check, PCA, k-means, RBM, ambiente Ising 3x3, Q-learning vs BFS). La sola energia per sito (91%) batte l'MLP sugli spin grezzi (89%). Ricompensa -ΔE pura non distingue i cammini (si telescopizza): serve un costo per passo.
 - 2026-11-20: simmetria 1-forma nel notebook 08: `center_transform` e `polyakov_loop` in `gauge.py`, test (azione e loop contraibili invariati, P → −P, una trasformazione di gauge non lo fa); ⟨|P|⟩ ~ 1/L nella fase confinata e → 1 in quella deconfinata, due vuoti degeneri P = ±1 a β = 1. Distinzione chiarita: invarianza di gauge = ridondanza, simmetria 1-forma = simmetria fisica.
 - 2026-11-20: `gauge.py` (Metropolis sui link, Wilson loop, trasformazione di gauge) + `test_gauge.py` (5 test: ΔS locale = globale, invarianza esatta, tanh β) + notebook 08 eseguito (L=8): plaquette a β_c 0.949 (freddo) / 0.955 (caldo) contro 0.9486 dalla dualità con Ising 3D, accordo entro ~0.5% a L=8; β=0.4 legge dell'area con σ ≈ 0.9 ± 0.1 (strong coupling 0.97); β=1 legge del perimetro. Da fare: ablazione CNN vs rete gauge-invariante, rapporti di Creutz, più L.

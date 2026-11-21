@@ -1,6 +1,8 @@
 # lattice-ml-symmetries
 
-Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) and machine learning to recognise phases and symmetries, including generalized (1-form) symmetries. [siamo davvero riusciti a cercare le 1-form symemtries? come?]
+Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) and machine learning to recognise phases and symmetries, including generalized (1-form) symmetries.
+
+The 1-form symmetry is probed directly: the centre transformation (flip every link crossing a plane) is implemented and tested, and its order parameter, the Polyakov loop, is measured across the confinement transition (notebook 08, section 5). Machine learning on the gauge configurations is not part of this project; see "After the application".
 
 ![Equilibrium observables of the 2D Ising model vs temperature, with Onsager's exact solution](figures/observables_vs_T.png)
 
@@ -15,7 +17,16 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 - **Histogram reweighting** (notebook 09): from one Wolff run per L at T = 2.27, continuous c(T), χ(T) and Binder cumulant; χ_max ∝ L^1.72 (exact 7/4), Binder crossings at T = 2.265, 2.268, 2.270 (Onsager 2.2692); the usable window shrinks as 1/√N and fails visibly at L = 64, ΔT = ±0.07.
 - **3D Z₂ gauge theory** (notebook 08): Metropolis on the links; the plaquette at β_c = 0.761 agrees with the exact duality with the 3D Ising model within ~0.5% at L = 8 (cold start 0.949, hot 0.955, duality 0.9486; naive errors); Wilson loops follow the area law at β = 0.4 (string tension ≈ 0.9 ± 0.1, strong coupling 0.97) and the perimeter law at β = 1; gauge invariance tested exactly.
 - **1-form (centre) symmetry** (notebook 08, section 5): flipping the links that cross a plane leaves the action and every contractible Wilson loop unchanged but flips the Polyakov loop P, which no gauge transformation can do. ⟨|P|⟩ is ~1/L in the confined phase and → 1 in the deconfined phase: the symmetry is spontaneously broken at β > β_c, like s → −s in the Ising model with lines instead of points.
-- Next: CNN vs gauge-invariant network on the gauge configurations. Plan: [`ROADMAP.md`](ROADMAP.md) (in Italian).
+- **Machine learning from scratch** (notebook 10, numpy only, hand-written gradients checked against finite differences): logistic regression, MLP with backprop, PCA, k-means, a restricted Boltzmann machine and tabular Q-learning, all on the Ising data. A linear model on raw spins is at chance (50%) and works on Z2-even inputs (energy per site alone: 91%).
+- **The three paradigms in one page** (notebook 12): supervised phase classifier, unsupervised PCA + k-means (PC1 = magnetization), reinforcement learning on a small grid.
+
+![Supervised: same model on raw spins vs Z2-even features](figures/three_paradigms_supervised.png)
+![Unsupervised: PCA and k-means on the configurations](figures/three_paradigms_unsupervised.png)
+![Reinforcement: tabular Q-learning on a 5x5 grid](figures/three_paradigms_rl.png)
+
+## After the application
+
+Scoped out on purpose (plan and status in [`ROADMAP.md`](ROADMAP.md), written in Italian): 3D O(2) φ⁴ theory (skeleton in `later/`, not implemented), Z₂ gauge theory with a CNN vs gauge-invariant network ablation, compact U(1), a network that learns a conserved charge.
 
 ## Files
 
@@ -24,6 +35,7 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | file | purpose |
 |------|---------|
 | `ising.py` | physics: energy, Metropolis, Wolff, magnetization (numba) |
+| `numpy_ml.py` | machine learning from scratch (numpy): gradients, logistic regression, MLP, PCA, k-means, RBM, Q-learning, grid world |
 | `gauge.py` | 3D Z₂ lattice gauge theory: links, Metropolis, plaquette, Wilson and Polyakov loops, gauge and centre (1-form) transformations |
 | `analysis.py` | integrated autocorrelation time; histogram reweighting with jackknife errors |
 | `dataset.py` | spin configurations + phase labels as PyTorch tensors: train/val/test split in time, Z2-augmented |
@@ -40,7 +52,9 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | `train_classifier.py` | supervised classifier for several L: learning curves and output vs T |
 | `make_gifs.py` | GIFs of the time evolution (spins + link energies) |
 
-**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations), `test_analysis.py` (reweighting checked exactly on all 2¹⁶ states of a 4×4 lattice), `test_gauge.py` (local vs global ΔS, exact gauge invariance, strong coupling, 1-form symmetry).
+**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations), `test_analysis.py` (reweighting checked exactly on all 2¹⁶ states of a 4×4 lattice), `test_gauge.py` (local vs global ΔS, exact gauge invariance, strong coupling, 1-form symmetry), `test_numpy_ml.py` (hand-written gradients vs finite differences, planted structure for PCA and k-means, Q-learning vs shortest path).
+
+`later/` holds the unfinished φ⁴ skeleton (`phi4.py`, notebook 11); it is not imported by anything.
 
 **Notebooks** (exploration and explanations, in reading order)
 
@@ -55,6 +69,8 @@ Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) 
 | `07_unsupervised.ipynb` | PCA, autoencoder, clustering: how many states and phases |
 | `08_gauge_z2_3d.ipynb` | Z₂ gauge theory in 3D: plaquette vs β, duality check, gauge invariance, Wilson loops (area vs perimeter law) |
 | `09_reweighting.ipynb` | histogram reweighting: Z and continuous c(T), χ(T), Binder cumulant from one run; finite-size scaling |
+| `10_ml_from_scratch_numpy.ipynb` | ML in numpy: logistic regression, MLP, PCA, k-means, RBM, Q-learning, with gradient checks |
+| `12_three_paradigms_numpy.ipynb` | supervised, unsupervised and reinforcement learning in one short notebook |
 
 `figures/` holds the figures, `data/` the simulation output (not in git, regenerate with `simulate.py`).
 

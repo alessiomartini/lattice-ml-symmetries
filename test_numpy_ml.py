@@ -95,3 +95,12 @@ def test_q_learning_reaches_ground_state_from_every_start():
     got = [ml.greedy_flips(Q, step, s) for s in starts]
     assert all(g is not None for g in got)
     assert np.mean([g == d[s] for g, s in zip(got, starts)]) > 0.95
+
+
+def test_gridworld_q_learning_finds_shortest_path():
+    n = 5
+    step = lambda s, a: ml.gridworld_step(s, a, n)
+    Q, _ = ml.q_learning(n * n, 4, step, np.random.default_rng(0), episodes=2000, alpha=0.5, gamma=1.0, eps=0.2, starts=np.arange(n * n - 1))
+    for s in range(n * n - 1):
+        r, c = divmod(s, n)
+        assert ml.greedy_flips(Q, step, s) == (n - 1 - r) + (n - 1 - c)  # Manhattan distance to the corner
