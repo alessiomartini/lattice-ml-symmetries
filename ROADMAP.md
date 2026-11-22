@@ -1,6 +1,6 @@
 # Roadmap
 
-Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-simmetrie.md`. **Chiuso il 2026-11-21 per la candidatura**: notebook 01-10 e 12 (il 11, φ⁴, è uno scheletro spostato in `later/`). Il resto è in "Dopo la candidatura".
+Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-simmetrie.md`. **Chiuso il 2026-11-21 per la candidatura**: notebook 01-10 e 12 (il 11, φ⁴, è stato completato dopo, 2026-11-22). Il resto è in "Dopo la candidatura".
 
 ## Tappa 0: setup
 - [x] VS Code + uv + PyTorch, progetto
@@ -36,9 +36,9 @@ Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-f
 
 ## Dopo la candidatura
 - [ ] CNN vs rete gauge-invariante sulle config gauge Z2 (ablazione)
-- [ ] φ⁴: azione, ΔS locale, Metropolis + overrelaxation + Wolff (numba) con test (λ = 0 gaussiano esatto, λ → ∞ = XY)
-- [ ] φ⁴: verifica con l'XY, incroci di Binder a 2κ = β_c = 0.4541655 (cond-mat/0504173)
-- [ ] φ⁴: |M|, χ, Binder, helicity modulus, |φ|, densità di vortici vs κ e λ
+- [x] φ⁴: azione, ΔS locale, Metropolis + overrelaxation + Wolff (numba) con test (λ = 0 gaussiano esatto, λ → ∞ = XY): `phi4.py` + `test_phi4.py` (2026-11-22)
+- [x] φ⁴: verifica con l'XY, incroci di Binder a 2κ = β_c = 0.4541655 (cond-mat/0504173): notebook 11 eseguito; incroci U a 0.459-0.462, L·Υ a 0.449-0.452 (L = 4..12), compatibile a 10⁻²
+- [x] φ⁴: |M|, χ, Binder, helicity modulus, |φ|, densità di vortici: implementati; vs κ per λ = 1 e ∞ a L = 8 (notebook 11). Ancora da fare: scansioni più fini e L maggiori per λ finito, κ_c(λ), ξ dal correlatore
 - [ ] φ⁴: classificatore O(2)-invariante vs baseline (ablazione) + PCA
 
 ## Idee
@@ -63,6 +63,7 @@ Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-f
 - Analisi e grafici di `03_observables_vs_T_L.ipynb` (blocchi/jackknife, curve di Onsager) sono tooling di Claude; la fisica resta di Alessio. L'analisi usa la partenza fredda: per L=64, T=1.0 e 1.5 la partenza calda resta in uno stato a strisce (metastabilità del toro, non un bug). Griglia in T rada vicino a T_c (2.2, 2.27, 2.35): aggiungere punti per i picchi.
 
 ## Log
+- 2026-11-22: φ⁴ O(2) 3D completato: `phi4.py` (azione, ΔS locale, Metropolis, overrelaxation, Wolff embedding O(2), osservabili incl. helicity modulus e densità di vortici; numba) + `test_phi4.py` (11 test: gaussiano λ=0 esatto, XY λ=∞ vs I1/I0, Wolff = Metropolis, helicity vs differenze finite); notebook 11 spostato da `later/` ed eseguito: Binder e L·Υ si incrociano entro ~0.007 da β_c = 0.4541655 (L = 4-12), U* ≈ 0.38-0.39; scansione λ = 1 vs ∞ (χ, Υ, vortici). Resta il classificatore O(2)-invariante.
 - 2026-11-21: progetto chiuso per la candidatura (notebook 01-10 e 12). Nuovo `12_three_paradigms_numpy.ipynb` (supervised: raw spins 50%, (|m|, e) 90%; unsupervised: PC1 = m, 3 cluster; RL: Q-learning su griglia 5x5, 24/24 cammini minimi) + `gridworld_step` e test; notebook 10 ri-eseguito senza errori; φ⁴ (`phi4.py`, notebook 11) spostato in `later/`; README con figure. Repo ancora privato.
 - 2026-11-20: notebook 10 (ML da zero in numpy) implementato ed eseguito: `numpy_ml.py` + `test_numpy_ml.py` (gradient check, PCA, k-means, RBM, ambiente Ising 3x3, Q-learning vs BFS). La sola energia per sito (91%) batte l'MLP sugli spin grezzi (89%). Ricompensa -ΔE pura non distingue i cammini (si telescopizza): serve un costo per passo.
 - 2026-11-20: simmetria 1-forma nel notebook 08: `center_transform` e `polyakov_loop` in `gauge.py`, test (azione e loop contraibili invariati, P → −P, una trasformazione di gauge non lo fa); ⟨|P|⟩ ~ 1/L nella fase confinata e → 1 in quella deconfinata, due vuoti degeneri P = ±1 a β = 1. Distinzione chiarita: invarianza di gauge = ridondanza, simmetria 1-forma = simmetria fisica.

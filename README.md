@@ -26,7 +26,7 @@ The 1-form symmetry is probed directly: the centre transformation (flip every li
 
 ## After the application
 
-Scoped out on purpose (plan and status in [`ROADMAP.md`](ROADMAP.md), written in Italian): 3D O(2) φ⁴ theory (skeleton in `later/`, not implemented), Z₂ gauge theory with a CNN vs gauge-invariant network ablation, compact U(1), a network that learns a conserved charge.
+Scoped out on purpose (plan and status in [`ROADMAP.md`](ROADMAP.md), written in Italian): Z₂ gauge theory with a CNN vs gauge-invariant network ablation, compact U(1), a network that learns a conserved charge.
 
 ## Files
 
@@ -54,7 +54,7 @@ Scoped out on purpose (plan and status in [`ROADMAP.md`](ROADMAP.md), written in
 
 **Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations), `test_analysis.py` (reweighting checked exactly on all 2¹⁶ states of a 4×4 lattice), `test_gauge.py` (local vs global ΔS, exact gauge invariance, strong coupling, 1-form symmetry), `test_numpy_ml.py` (hand-written gradients vs finite differences, planted structure for PCA and k-means, Q-learning vs shortest path).
 
-`later/` holds the unfinished φ⁴ skeleton (`phi4.py`, notebook 11); it is not imported by anything.
+`phi4.py` is the 3D O(2) φ⁴ theory (action, local ΔS, Metropolis + overrelaxation + Wolff cluster updates, observables) with `test_phi4.py`; notebook 11 checks it against the XY model (Binder and helicity-modulus crossings at β_c = 0.4541655).
 
 **Notebooks** (exploration and explanations, in reading order)
 
@@ -70,6 +70,7 @@ Scoped out on purpose (plan and status in [`ROADMAP.md`](ROADMAP.md), written in
 | `08_gauge_z2_3d.ipynb` | Z₂ gauge theory in 3D: plaquette vs β, duality check, gauge invariance, Wilson loops (area vs perimeter law) |
 | `09_reweighting.ipynb` | histogram reweighting: Z and continuous c(T), χ(T), Binder cumulant from one run; finite-size scaling |
 | `10_ml_from_scratch_numpy.ipynb` | ML in numpy: logistic regression, MLP, PCA, k-means, RBM, Q-learning, with gradient checks |
+| `11_phi4_o2_3d.ipynb` | φ⁴ O(2) in 3D: Binder / helicity crossings vs the XY critical point, λ = 1 vs λ = ∞ (radial mode, vortex density) |
 | `12_three_paradigms_numpy.ipynb` | supervised, unsupervised and reinforcement learning in one short notebook |
 
 `figures/` holds the figures, `data/` the simulation output (not in git, regenerate with `simulate.py`).
