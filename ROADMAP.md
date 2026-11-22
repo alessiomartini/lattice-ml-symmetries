@@ -1,6 +1,6 @@
 # Roadmap
 
-Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-simmetrie.md`. **Chiuso il 2026-11-21 per la candidatura**: notebook 01-10 e 12 (il 11, φ⁴, è stato completato dopo, 2026-11-22). Il resto è in "Dopo la candidatura".
+Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-simmetrie.md`. **Chiuso il 2026-11-21 per la candidatura**: notebook 01-12 (il 11, φ⁴, completato il 2026-11-22 e tenuto nel repo della candidatura: decisione di Alessio). Il resto è in "Dopo la candidatura".
 
 ## Tappa 0: setup
 - [x] VS Code + uv + PyTorch, progetto
@@ -24,7 +24,7 @@ Piano dettagliato: `personal-cv-resume/applications/uva-amlab-iqbal/progetto-ml-
 
 ## Tappa 2b: ML da zero e φ⁴ O(2) 3D (scelta di Alessio, 2026-11-20)
 Fisica e scelte: [`docs/2026-11-20-domande-fisica.md`](docs/2026-11-20-domande-fisica.md). Struttura pronta (funzioni con docstring, ancora `NotImplementedError`).
-- [x] Struttura: `numpy_ml.py` + `10_ml_from_scratch_numpy.ipynb`; `phi4.py` + `11_phi4_o2_3d.ipynb` (scheletro, ora in `later/`)
+- [x] Struttura: `numpy_ml.py` + `10_ml_from_scratch_numpy.ipynb`; `phi4.py` + `11_phi4_o2_3d.ipynb` (completato il 2026-11-22, nella radice)
 - [x] ML da zero (numpy): gradient check, regressione logistica (spin grezzi 50%, input Z2-pari 84-91%) e MLP con backprop a mano (89%)
 - [x] `12_three_paradigms_numpy.ipynb` (2026-11-21): i tre paradigmi in una pagina (classificatore su |m|, e; PCA + k-means; Q-learning su griglia 5x5), `gridworld_step` + test
 - [x] ML da zero: PCA (corr(PC1, m) = 1.00) + k-means (3 cluster); RBM con CD-1 (e, |m| vicini al Monte Carlo, energia spostata di ~+0.04); Q-learning tabellare su Ising 3x3 (politica ottimale da 510/510 partenze)
