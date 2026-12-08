@@ -2,6 +2,8 @@
 
 Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) and machine learning to recognise phases and symmetries, including generalized (1-form) symmetries.
 
+**How this was written.** The code was written mainly by Claude (Anthropic's AI coding assistant) under my supervision: I chose the questions, directed and reviewed every part, and studied the code and results so that I can explain them.
+
 The 1-form symmetry is probed directly: the centre transformation (flip every link crossing a plane) is implemented and tested, and its order parameter, the Polyakov loop, is measured across the confinement transition (notebook 08, section 5). Machine learning on the gauge configurations is not part of this project; see "After the application".
 
 ![Equilibrium observables of the 2D Ising model vs temperature, with Onsager's exact solution](figures/observables_vs_T.png)
