@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import torch
 
-from models import make_classifier
+from src.models import make_classifier
 
 L = 8
 

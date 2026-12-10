@@ -1,13 +1,16 @@
-# Dataset for the supervised phase classifier: spin configurations from simulate.py, labelled by phase.
-#
-#   from dataset import load_dataset
-#   d = load_dataset(L=32)
-#   d["train"], d["val"], d["test"]  ->  each a tuple (X, y, T)
-#
-# X: (n, L*L) float32 tensor of +-1 (flattened lattice); y: (n, 1) float32, 1 = ordered (T < T_c), 0 = disordered;
-# T: numpy array with the temperature of every sample (to plot the network output vs T).
-#
-# Three sets: train (fit the weights), val (choose sizes, epochs, regularization), test (look at it once, at the end).
+"""Dataset for the supervised phase classifier: spin configurations from simulate.py, labelled by phase.
+
+    from src.dataset import load_dataset
+    d = load_dataset(L=32)
+    d["train"], d["val"], d["test"]  ->  each a tuple (X, y, T)
+
+X: (n, L*L) float32 tensor of +-1 (flattened lattice); y: (n, 1) float32, 1 = ordered (T < T_c), 0 = disordered;
+T: numpy array with the temperature of every sample (to plot the network output vs T).
+
+Three sets: train (fit the weights), val (choose sizes, epochs, regularization), test (look at it once, at the end).
+The split is in Monte Carlo time, not random: consecutive configurations are correlated, so a random split
+would put near-copies of training samples in the test set and overstate the accuracy.
+"""
 
 from pathlib import Path
 
@@ -15,7 +18,7 @@ import numpy as np
 import torch
 
 TC = 2 / np.log(1 + np.sqrt(2))  # Onsager, ~2.269
-DATA = Path(__file__).resolve().parent / "data"
+DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 def load_dataset(L, cut=5000, fractions=(0.6, 0.2, 0.2), state="min_E_state", J=1.0, seed=0):

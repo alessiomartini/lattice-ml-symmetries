@@ -1,3 +1,4 @@
+"""Plots and animations of Ising configurations and observables (used by the notebooks and make_gifs.py)."""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -5,7 +6,7 @@ import numpy as np
 from matplotlib import animation
 from matplotlib.collections import PolyCollection
 
-from ising import energy_density
+from .ising import energy_density
 
 
 def visualization_configuration(spins, ax):

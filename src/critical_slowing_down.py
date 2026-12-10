@@ -1,15 +1,21 @@
-# Critical slowing down: integrated autocorrelation time at T ~ T_c vs L, Metropolis vs Wolff.
-# Usage (from the repo folder): uv run python critical_slowing_down.py
-# Metropolis: the series already in data/ (simulate.py). Wolff: run here, cached in data/wolff_*.npz.
-# Times are compared in sweep equivalents: one Wolff step flips <C> spins, i.e. <C>/L^2 sweeps.
+"""Critical slowing down: integrated autocorrelation time at T ~ T_c vs L, Metropolis vs Wolff.
+
+Intuition: at T_c the correlated domains are as large as the lattice. Metropolis changes them one spin at a
+time, so decorrelating takes ~L^z sweeps with z ~ 2 (measured here ~1.4-1.5 on these sizes); Wolff flips
+whole domains, so z is close to 0.
+
+Usage (from the repo folder): uv run python -m src.critical_slowing_down
+Metropolis: the series already in data/ (simulate.py). Wolff: run here, cached in data/wolff_*.npz.
+Times are compared in sweep equivalents: one Wolff step flips <C> spins, i.e. <C>/L^2 sweeps.
+"""
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-from analysis import tau_int
-from ising import energy_density_average, magnetization, wolff_step
+from .analysis import tau_int
+from .ising import energy_density_average, magnetization, wolff_step
 
 T, J = 2.27, 1.0
 SIZES = [8, 16, 32, 64]

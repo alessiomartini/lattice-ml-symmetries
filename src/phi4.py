@@ -22,7 +22,7 @@ Update algorithm used in practice (notebook 11): a "sweep" = 1 Metropolis + 1 ov
 + a few Wolff clusters. Each piece leaves e^-S invariant, so any mix does; Metropolis is the only
 one that changes |φ| (ergodicity), overrelaxation and Wolff move the phase fast.
 
-Planned after the application (docs/2026-11-20-domande-fisica.md, points 6 and 8):
+Planned after the application (docs/2026-11-20-physics-questions.md, points 6 and 8):
 gauge links A_xμ with β_g (β_g = ∞ is this ungauged model), vortex fugacity (Villain).
 Hot loops use numba as ising.py.
 """

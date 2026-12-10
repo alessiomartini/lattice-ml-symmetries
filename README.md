@@ -1,99 +1,100 @@
 # lattice-ml-symmetries
 
-Monte Carlo simulations of lattice models (2D Ising, then 3D Z₂ gauge theory) and machine learning to recognise phases and symmetries, including generalized (1-form) symmetries.
+Can a neural network find the phases of a lattice model, and what does building its symmetries in buy?
+And how do you see a *generalized* (1-form) symmetry on the lattice?
+
+> **Short answer.** Yes: a small network trained on raw 2D Ising configurations locates T_c within 1-2%,
+> and PCA finds the magnetization with no labels at all. Symmetry matters more than size: a
+> **13-parameter** network with translation and Z2 invariance built in (94%) beats unconstrained networks
+> of up to 260k parameters (~91%, overfitting). In the 3D Z₂ gauge theory, the 1-form symmetry is probed
+> directly: flipping the links across a plane flips the Polyakov loop, whose expectation value is ~0 when
+> confined and → 1 when deconfined (the symmetry breaks spontaneously, like s → −s in Ising).
 
 **How this was written.** The code was written mainly by Claude (Anthropic's AI coding assistant) under my supervision: I chose the questions, directed and reviewed every part, and studied the code and results so that I can explain them.
 
-The 1-form symmetry is probed directly: the centre transformation (flip every link crossing a plane) is implemented and tested, and its order parameter, the Polyakov loop, is measured across the confinement transition (notebook 08, section 5). Machine learning on the gauge configurations is not part of this project; see "After the application".
-
 ![Equilibrium observables of the 2D Ising model vs temperature, with Onsager's exact solution](figures/observables_vs_T.png)
 
-## Status
+## Intuition
 
-- **2D Ising model**, Metropolis (numba-compiled, ~0.7 ms per sweep at L = 64): energy, magnetization, specific heat and susceptibility vs T for L = 8…64, with autocorrelation-aware block-jackknife error bars, checked against Onsager's exact solution.
-- **Wolff cluster algorithm**: at T_c the autocorrelation time grows as L^z with z ≈ 0.2–0.3, against z ≈ 1.4–1.5 for Metropolis ([figure](figures/critical_slowing_down.png)).
-- **Long-lived excitations** (notebook 05): a local fluctuation relaxes in ~3 sweeps; a domain of the other vacuum lives ∝ its area; a domain wall wrapping the torus lives far longer (~L^4); with conserved (Kawasaki) dynamics a magnetization wave decays as τ ∝ 1/k² (hydrodynamic diffusion).
-- **Phase classifier** (notebook 04): a Z2-invariant network trained on raw configurations reaches 82–96% test accuracy for L = 8–64 and locates T_c within 1–2%.
-- **Model size and symmetry** (notebook 06): unconstrained networks (1k–260k parameters) plateau at ~91% and overfit; weight decay, longer training, batch size and dropout do not help. A 13-parameter network with translation and Z2 invariance built in reaches 94%, as the hand-built |m| classifier.
-- **Unsupervised** (notebook 07): PCA finds the magnetization (PC1 ∝ m, correlation 1.00); clustering the PCA or autoencoder embedding (k-means + silhouette) finds 3 clusters, +m₀, −m₀ and disordered: 3 states, i.e. 2 phases once the Z2 symmetry identifies the two ordered ones.
-- **Histogram reweighting** (notebook 09): from one Wolff run per L at T = 2.27, continuous c(T), χ(T) and Binder cumulant; χ_max ∝ L^1.72 (exact 7/4), Binder crossings at T = 2.265, 2.268, 2.270 (Onsager 2.2692); the usable window shrinks as 1/√N and fails visibly at L = 64, ΔT = ±0.07.
-- **3D Z₂ gauge theory** (notebook 08): Metropolis on the links; the plaquette at β_c = 0.761 agrees with the exact duality with the 3D Ising model within ~0.5% at L = 8 (cold start 0.949, hot 0.955, duality 0.9486; naive errors); Wilson loops follow the area law at β = 0.4 (string tension ≈ 0.9 ± 0.1, strong coupling 0.97) and the perimeter law at β = 1; gauge invariance tested exactly.
-- **1-form (centre) symmetry** (notebook 08, section 5): flipping the links that cross a plane leaves the action and every contractible Wilson loop unchanged but flips the Polyakov loop P, which no gauge transformation can do. ⟨|P|⟩ is ~1/L in the confined phase and → 1 in the deconfined phase: the symmetry is spontaneously broken at β > β_c, like s → −s in the Ising model with lines instead of points.
-- **Machine learning from scratch** (notebook 10, numpy only, hand-written gradients checked against finite differences): logistic regression, MLP with backprop, PCA, k-means, a restricted Boltzmann machine and tabular Q-learning, all on the Ising data. A linear model on raw spins is at chance (50%) and works on Z2-even inputs (energy per site alone: 91%).
-- **The three paradigms in one page** (notebook 12): supervised phase classifier, unsupervised PCA + k-means (PC1 = magnetization), reinforcement learning on a small grid.
+**Phases are about symmetry.** In the Ising model every aligned neighbour pair lowers the energy. Below
+T_c ≈ 2.269 the spins pick one of two equivalent directions (the Z2 symmetry s → −s is spontaneously
+broken, |m| ≈ 1); above it, thermal noise wins and m ≈ 0. A classifier therefore only needs one feature,
+|m|. A network that must *discover* that the answer is unchanged by flipping all spins or shifting the
+lattice wastes data on it; a network that has these symmetries built in only has to learn the rest.
+
+**Symmetries can act on lines, not points.** In a Z₂ gauge theory the variables live on links. A gauge
+transformation (one sign per site) is a redundancy and can never break. But flipping *every link that
+crosses a plane* is a genuine symmetry: it leaves the action and every contractible loop unchanged and
+only flips loops that wind around the torus (Polyakov loops). Their expectation value is the order
+parameter of this 1-form symmetry, exactly as m is for the Ising Z2.
+
+## Method
+
+- **Monte Carlo**: Metropolis (numba-compiled, ~0.7 ms per sweep at L = 64) and the Wolff cluster
+  algorithm for the 2D Ising model; Metropolis on links for the 3D Z₂ gauge theory; Metropolis +
+  overrelaxation + Wolff for 3D O(2) φ⁴.
+- **Error bars that respect correlations**: integrated autocorrelation time and block jackknife; histogram
+  reweighting to get continuous curves from one run.
+- **Checks against exact results**: Onsager's solution (2D Ising), the duality with 3D Ising (gauge
+  plaquette), the XY critical point (φ⁴), exact enumeration of all 2¹⁶ states (reweighting).
+- **Machine learning**: supervised classifiers with and without built-in symmetries (PyTorch), PCA,
+  autoencoder and clustering, and the same methods from scratch in numpy with hand-written gradients.
+
+## Results
+
+| question | result | notebook |
+|---|---|---|
+| Does the simulation reproduce Onsager? | c, χ, e, \|m\| vs T for L = 8…64 agree with the exact solution | 03 |
+| How slow is Metropolis at T_c? | τ ∝ L^z: z ≈ 1.4-1.5 for Metropolis (underestimated, literature 2.17), z ≈ 0.2-0.3 for Wolff | [figure](figures/critical_slowing_down.png) |
+| Which perturbations live long? | local fluctuation ~3 sweeps; domain ∝ its area; wrapping domain wall ~L^4; conserved (Kawasaki) wave τ ∝ 1/k² | 05 |
+| Supervised phase classifier | 82-96% test accuracy for L = 8-64, T_c located within 1-2% | 04 |
+| Size vs symmetry | free networks (1k-260k parameters) plateau at ~91% and overfit; 13-parameter invariant network 94% | 06 |
+| Unsupervised | PC1 ∝ m (correlation 1.00); k-means finds 3 clusters (+m₀, −m₀, disordered) = 2 phases modulo Z2 | 07 |
+| Reweighting | χ_max ∝ L^1.72 (exact 7/4); Binder crossings at T = 2.265-2.270 (Onsager 2.2692) | 09 |
+| 3D Z₂ gauge | plaquette at β_c within ~0.5% of the duality value; area law at β = 0.4 (σ ≈ 0.9 ± 0.1), perimeter law at β = 1 | 08 |
+| 1-form symmetry | ⟨\|P\|⟩ ~ 1/L confined, → 1 deconfined: spontaneously broken for β > β_c | 08 §5 |
+| ML from scratch | linear model on raw spins at chance (50%); energy per site alone 91% | 10, 12 |
+| 3D O(2) φ⁴ | Binder and helicity-modulus crossings within ~0.007 of the XY β_c = 0.4541655 | 11 |
 
 ![Supervised: same model on raw spins vs Z2-even features](figures/three_paradigms_supervised.png)
-![Unsupervised: PCA and k-means on the configurations](figures/three_paradigms_unsupervised.png)
-![Reinforcement: tabular Q-learning on a 5x5 grid](figures/three_paradigms_rl.png)
 
-## After the application
-
-Scoped out on purpose (plan and status in [`ROADMAP.md`](ROADMAP.md), written in Italian): Z₂ gauge theory with a CNN vs gauge-invariant network ablation, compact U(1), a network that learns a conserved charge.
+More detail on each result: [`docs/results.md`](docs/results.md).
 
 ## Files
 
-**Library** (imported by everything else)
+| file | what it does |
+|---|---|
+| `src/ising.py` | 2D Ising: energy, local ΔE, Metropolis, Wolff, magnetization (numba) |
+| `src/gauge.py` | 3D Z₂ gauge theory: links, Metropolis, plaquette, Wilson and Polyakov loops, gauge and centre (1-form) transformations |
+| `src/phi4.py` | 3D O(2) φ⁴: action, local ΔS, Metropolis + overrelaxation + Wolff, observables |
+| `src/analysis.py` | Integrated autocorrelation time; histogram reweighting with jackknife errors |
+| `src/dataset.py`, `src/models.py`, `src/training.py` | Labelled configurations (split in time), classifiers with symmetries built in, training loop |
+| `src/numpy_ml.py` | ML from scratch: logistic regression, MLP, PCA, k-means, RBM, Q-learning |
+| `src/plotting.py` | Plots and animations |
+| `src/simulate.py`, `src/critical_slowing_down.py`, `src/train_classifier.py`, `src/make_gifs.py` | Scripts that regenerate the data and figures |
+| `tests/` | Exact energies, local vs global ΔE, Wolff limits, symmetry invariance of the classifiers, exact reweighting on 4×4, gauge invariance and 1-form symmetry, gradient checks, φ⁴ limits |
+| `notebooks/01-12` | The explanations, in reading order |
 
-| file | purpose |
-|------|---------|
-| `ising.py` | physics: energy, Metropolis, Wolff, magnetization (numba) |
-| `numpy_ml.py` | machine learning from scratch (numpy): gradients, logistic regression, MLP, PCA, k-means, RBM, Q-learning, grid world |
-| `gauge.py` | 3D Z₂ lattice gauge theory: links, Metropolis, plaquette, Wilson and Polyakov loops, gauge and centre (1-form) transformations |
-| `analysis.py` | integrated autocorrelation time; histogram reweighting with jackknife errors |
-| `dataset.py` | spin configurations + phase labels as PyTorch tensors: train/val/test split in time, Z2-augmented |
-| `models.py` | classifiers with symmetries built in: `Z2Invariant`, `TranslationInvariant`, `make_classifier` (baseline vs invariant by a flag) |
-| `training.py` | training loop shared by notebooks and scripts (AdamW, BCE, validation every epoch) |
-| `plotting.py` | plots and animations |
-
-**Scripts** (reproduce data and figures from the command line)
-
-| file | purpose |
-|------|---------|
-| `simulate.py` | Metropolis on the (L, T, initial state) grid, saves `data/*.npz` |
-| `critical_slowing_down.py` | τ_int vs L at T_c, Metropolis vs Wolff |
-| `train_classifier.py` | supervised classifier for several L: learning curves and output vs T |
-| `make_gifs.py` | GIFs of the time evolution (spins + link energies) |
-
-**Tests**: `test_ising.py` (exact energies, local vs global ΔE, Wolff limits and equilibrium), `test_models.py` (invariance of the classifiers under s → −s and translations), `test_analysis.py` (reweighting checked exactly on all 2¹⁶ states of a 4×4 lattice), `test_gauge.py` (local vs global ΔS, exact gauge invariance, strong coupling, 1-form symmetry), `test_numpy_ml.py` (hand-written gradients vs finite differences, planted structure for PCA and k-means, Q-learning vs shortest path).
-
-`phi4.py` is the 3D O(2) φ⁴ theory (action, local ΔS, Metropolis + overrelaxation + Wolff cluster updates, observables) with `test_phi4.py`; notebook 11 checks it against the XY model (Binder and helicity-modulus crossings at β_c = 0.4541655).
-
-**Notebooks** (exploration and explanations, in reading order)
-
-| file | purpose |
-|------|---------|
-| `01_energy_and_metropolis.ipynb` | energy of known configurations, first Metropolis snapshots |
-| `02_time_series.ipynb` | e, m, c, χ vs time (thermalization, domains, critical slowing down) |
-| `03_observables_vs_T_L.ipynb` | equilibrium analysis: thermalization cut, τ_int, jackknife, Onsager |
-| `04_classification.ipynb` | supervised phase classifier |
-| `05_long_lived_excitations.ipynb` | which perturbations live long: local, domains, wrapping walls, conserved charge |
-| `06_model_size.ipynb` | network size, one-neuron \|m\| solution, weight decay, noise, translation invariance |
-| `07_unsupervised.ipynb` | PCA, autoencoder, clustering: how many states and phases |
-| `08_gauge_z2_3d.ipynb` | Z₂ gauge theory in 3D: plaquette vs β, duality check, gauge invariance, Wilson loops (area vs perimeter law) |
-| `09_reweighting.ipynb` | histogram reweighting: Z and continuous c(T), χ(T), Binder cumulant from one run; finite-size scaling |
-| `10_ml_from_scratch_numpy.ipynb` | ML in numpy: logistic regression, MLP, PCA, k-means, RBM, Q-learning, with gradient checks |
-| `11_phi4_o2_3d.ipynb` | φ⁴ O(2) in 3D: Binder / helicity crossings vs the XY critical point, λ = 1 vs λ = ∞ (radial mode, vortex density) |
-| `12_three_paradigms_numpy.ipynb` | supervised, unsupervised and reinforcement learning in one short notebook |
-
-`figures/` holds the figures, `data/` the simulation output (not in git, regenerate with `simulate.py`).
+Notebooks: 01 energy and Metropolis, 02 time series, 03 observables vs T and L, 04 classification,
+05 long-lived excitations, 06 model size, 07 unsupervised, 08 Z₂ gauge 3D, 09 reweighting,
+10 ML from scratch, 11 φ⁴ O(2) 3D, 12 the three ML paradigms on one page.
 
 ## How to run
 
 Requires [uv](https://docs.astral.sh/uv/). From the repo folder:
 
 ```bash
-uv sync                      # creates .venv with the exact versions in uv.lock (Python 3.12)
-uv run pytest -v             # tests
-uv run python simulate.py    # all simulations (~30 min, ~450 MB in data/)
-uv run python make_gifs.py   # optional: GIFs of the time evolution
-uv run python critical_slowing_down.py   # figures/critical_slowing_down.png
-uv run python train_classifier.py        # figures/classifier_*.png (see --help)
+uv sync                                        # .venv with the exact versions in uv.lock (Python 3.12)
+uv run pytest -v                               # tests
+uv run python -m src.simulate                  # all simulations (~30 min, ~450 MB in data/)
+uv run python -m src.critical_slowing_down     # figures/critical_slowing_down.png
+uv run python -m src.train_classifier          # figures/classifier_*.png (see --help)
+uv run python -m src.make_gifs                 # optional: GIFs of the time evolution
 ```
 
-Then open the notebooks with the `.venv` kernel and run them in order. Scripts and notebooks must be run from the repo folder so that they find `data/`.
+Then open the notebooks with the `.venv` kernel and run them in order. Data format:
+`data/ising_L{L}_J{J}_T{T}_{state}.npz` with `spins` (every 20 sweeps, int8), `t`, and `e`, `m` at every sweep;
+initial states `min_E_state` (all +1), `random_state`, `finite_area_domain_wall_state`.
 
-Data format: `data/ising_L{L}_J{J}_T{T}_{state}.npz` with `spins` (configurations every 20 sweeps, int8), `t` (their sweep index), `e` and `m` (energy per site and magnetization at every sweep). Initial states: `min_E_state` (all +1), `random_state`, `finite_area_domain_wall_state` (a square of −1 in a sea of +1).
-
-## Stack
-
-numpy, numba (JIT for the Monte Carlo loops), matplotlib, PyTorch (CPU); pytest and ruff for development. Flat layout, no package: `pyproject.toml` sets `package = false` and `pythonpath = ["."]` for pytest.
+Out of scope on purpose (see [`ROADMAP.md`](ROADMAP.md)): CNN vs gauge-invariant network on the gauge
+configurations, compact U(1), a network that learns a conserved charge.

@@ -300,4 +300,4 @@ def greedy_flips(Q, step, start, max_steps=50):
 
 
 if __name__ == "__main__":
-    print("numpy_ml: run `uv run pytest test_numpy_ml.py`; notebook 10 uses it")
+    print("numpy_ml: run `uv run pytest tests/test_numpy_ml.py`; notebook 10 uses it")

@@ -2,7 +2,7 @@
 # helicity formula vs finite differences, vortices.
 import numpy as np
 
-import phi4
+from src import phi4
 
 
 def blocks(x, nb=20):

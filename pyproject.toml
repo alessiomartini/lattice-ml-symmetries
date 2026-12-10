@@ -1,7 +1,7 @@
 [project]
 name = "lattice-ml-symmetries"
 version = "0.1.0"
-description = "In questo progetto faccio alcune simulazione del modello Ising 2d"
+description = "Monte Carlo simulations of lattice models (2D Ising, 3D Z2 gauge, 3D O(2) phi^4) and machine learning of phases and symmetries"
 readme = "README.md"
 authors = [
     { name = "Alessio Martini", email = "alemarti.2001@gmail.com" }
@@ -15,10 +15,10 @@ dependencies = [
 ]
 
 [tool.uv]
-package = false  # no package: all files live in the repo root
+package = false  # not an installable package: code in src/, run as python -m src.<module>
 
 [tool.pytest.ini_options]
-pythonpath = ["."]  # so that test_ising.py finds ising.py
+pythonpath = ["."]  # so that tests/ can import src
 
 [dependency-groups]
 dev = [

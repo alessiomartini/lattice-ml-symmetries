@@ -1,14 +1,16 @@
-# Turns every simulation history in data/ into a GIF (spins and link energies side by side).
-# Usage (from the repo folder): uv run python make_gifs.py   (skips GIFs that already exist)
+"""Turn every simulation history in data/ into a GIF (spins and link energies side by side).
+
+Usage (from the repo folder): uv run python -m src.make_gifs   (skips GIFs that already exist)
+"""
 
 import re
 from pathlib import Path
 
 import numpy as np
 
-from plotting import save_animation
+from .plotting import save_animation
 
-data_dir = Path(__file__).resolve().parent / "data"  # works from any working directory
+data_dir = Path(__file__).resolve().parent.parent / "data"  # works from any working directory
 
 for path in sorted(data_dir.glob("ising_*.npz")):
     gif = path.with_suffix(".gif")

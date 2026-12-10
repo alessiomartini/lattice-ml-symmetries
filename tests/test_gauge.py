@@ -1,7 +1,7 @@
 # Tests of gauge.py: exact values on known configurations, local vs global action, gauge invariance.
 import numpy as np
 
-from gauge import (
+from src.gauge import (
     center_transform,
     delta_action,
     init_links,

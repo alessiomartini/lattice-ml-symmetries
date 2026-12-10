@@ -1,11 +1,20 @@
-# Statistical analysis of Monte Carlo time series.
+"""Statistical analysis of Monte Carlo time series: autocorrelation time and histogram reweighting.
+
+Intuition: consecutive Monte Carlo samples are not independent (one sweep changes the configuration only a
+little), so N samples carry the information of only about N / (2 tau_int) independent ones. Error bars that
+ignore this are too small. Reweighting reuses ONE run at temperature T0 to estimate observables at nearby
+temperatures, by giving each sample the weight it would have had there.
+"""
 import numpy as np
 
 
 def tau_int(x, c=6):
-    # Integrated autocorrelation time of the 1D series x, in units of its steps.
-    # tau = 1/2 + sum_W rho(W), truncated at the first W >= c * tau (Sokal's automatic window).
-    # rho(W) for all W at once via FFT (Wiener-Khinchin), zero-padded to 2n to avoid wrap-around.
+    """Integrated autocorrelation time of the 1D series x, in units of its steps.
+
+    tau = 1/2 + sum_W rho(W), truncated at the first W >= c * tau (Sokal's automatic window: summing the
+    noisy tail of rho would only add noise). rho(W) for all W at once via FFT (Wiener-Khinchin theorem:
+    the autocorrelation is the inverse transform of the power spectrum), zero-padded to 2n so the
+    circular FFT does not wrap the end of the series onto its start."""
     x = x - x.mean()
     n = len(x)
     f = np.fft.rfft(x, 2 * n)

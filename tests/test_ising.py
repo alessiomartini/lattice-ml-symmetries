@@ -1,7 +1,7 @@
-# Tests of the energy functions in ising.py on configurations with known energy.
+"""Tests of ising.py: energies of configurations known by hand, local vs global dE, Wolff limits and equilibrium."""
 import numpy as np
 
-from ising import delta_energy, energy, metropolis_sweep, wolff_step
+from src.ising import delta_energy, energy, metropolis_sweep, wolff_step
 
 L = 8  # linear lattice size; must be even (and a multiple of 4 for the square domain)
 J = 1.0
@@ -55,7 +55,7 @@ def test_delta_energy():
         assert energy(flipped, J) - energy(spins, J) == delta_energy(spins, i, j, J)
 
 def test_wolff_1():
-    # test that the wolff algorithm at infinite temperature (p=0) flips nothing except for the picked one
+    # infinite temperature (beta = 0, p_add = 0): the cluster is only the seed site
     rng = np.random.default_rng(0)
 
     spins = np.ones((L, L))
@@ -67,9 +67,8 @@ def test_wolff_1():
     assert cluster_size == 1
 
 def test_wolff_1_bis():
-    # test that the wolff algorithm at zero temperature (p=1) flips all the spins if we start with all +1 or all -1
-    # i can't understand, if the temperature is zero, why this algorithm wants to flip all the spins of the ground state?
-    # it should stay in the ground state, right?
+    # zero temperature (beta -> inf, p_add = 1) from a ground state: the cluster is the whole lattice,
+    # so one step maps one ground state onto the other (same energy)
     rng = np.random.default_rng(0)
 
     spins = np.ones((L, L))
@@ -83,8 +82,9 @@ def test_wolff_1_bis():
     assert np.all(spins == 1)
 
 def test_wolff_2():
-    # test that the wolff algorithm agrees with metropolis for L=16 and T=1.5
-    # checks that <e> after termalization agrees within 1% --- actually i am not sure how to decide the confidence interval
+    # Wolff and Metropolis sample the same distribution: at L = 16, T = 1.5 their mean energy per site
+    # after 100 steps of thermalization must agree. ponytail: fixed tolerance 0.1, not a statistical
+    # error bar; a jackknife error with tau_int (analysis.py) would be the rigorous version
     rng = np.random.default_rng(0)
     T = 1.5
     L = 16

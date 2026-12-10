@@ -9,13 +9,13 @@ ordered (T < T_c) / disordered (T > T_c), then saves:
 Examples
 --------
     # the figures of the README (generic MLP, width 12)
-    python train_classifier.py
+    python -m src.train_classifier
 
     # translation + Z2 invariant network, 4 hidden neurons
-    python train_classifier.py --width 4 --translation-invariant --tag ti
+    python -m src.train_classifier --width 4 --translation-invariant --tag ti
 
     # quick smoke test
-    python train_classifier.py --sizes 8 --epochs 1
+    python -m src.train_classifier --sizes 8 --epochs 1
 """
 
 import argparse
@@ -24,9 +24,9 @@ import matplotlib
 import numpy as np
 import torch
 
-from dataset import TC, load_dataset
-from models import make_classifier, n_params
-from training import accuracy, fit
+from .dataset import TC, load_dataset
+from .models import make_classifier, n_params
+from .training import accuracy, fit
 
 
 def train_one(L: int, width: int, translation_invariant: bool, epochs: int, seed: int) -> dict:

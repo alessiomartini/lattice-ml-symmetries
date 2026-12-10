@@ -1,6 +1,6 @@
 import numpy as np
 
-import numpy_ml as ml
+from src import numpy_ml as ml
 
 
 def rel_err(a, b):

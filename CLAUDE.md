@@ -1,5 +1,6 @@
-Segui il protocollo globale di `ROADMAP.md` (`~/.claude/rules/alessio-preferences.md`, sezione "Every project"). Il `CLAUDE.md` di un progetto contiene solo regole specifiche del progetto.
+Follow the global `ROADMAP.md` protocol (`~/.claude/rules/alessio-preferences.md`, section "Every project"). A project's `CLAUDE.md` holds only rules specific to the project.
 
-- **Dal 2026-11-20 Claude scrive tutto**, fisica e struttura del codice comprese (prima le scriveva Alessio). Alessio controlla, studia e fa domande: per questo ogni pezzo di fisica va spiegato bene (markdown nei notebook, docstring con le formule, perché di ogni passo, controlli e limiti).
-- Lavoro diretto su `main`, niente branch/PR: è il repo di studio di Alessio.
-- Comandi: `uv sync`, `uv run pytest -v`, `uv run ruff check .`.
+- **Since 2026-11-20 Claude writes everything**, physics and code structure included (before, Alessio wrote them). Alessio checks, studies and asks questions: so every piece of physics must be explained well (markdown in the notebooks, docstrings with the formulas, the why of each step, checks and limits). Everything in English.
+- Layout `src/ tests/ notebooks/ figures/ docs/`; code imports `from .x import`, tests and notebooks `from src.x import`; notebooks start with a cell that moves to the repo root.
+- Work directly on `main`, no branches/PRs: it is Alessio's study repo.
+- Commands: `uv sync`, `uv run pytest -v`, `uv run ruff check .`, scripts as `uv run python -m src.<module>`.

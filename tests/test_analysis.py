@@ -4,7 +4,7 @@ import itertools
 
 import numpy as np
 
-from analysis import reweight, thermodynamics
+from src.analysis import reweight, thermodynamics
 
 L, J = 4, 1.0
 N = L * L
