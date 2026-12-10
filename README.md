@@ -10,7 +10,7 @@ And how do you see a *generalized* (1-form) symmetry on the lattice?
 > directly: flipping the links across a plane flips the Polyakov loop, whose expectation value is ~0 when
 > confined and → 1 when deconfined (the symmetry breaks spontaneously, like s → −s in Ising).
 
-**How this was written.** The code was written mainly by Claude (Anthropic's AI coding assistant) under my supervision: I chose the questions, directed and reviewed every part, and studied the code and results so that I can explain them.
+**How this was written.** The code was written in collaboration with Claude (Anthropic's AI coding assistant).
 
 ![Equilibrium observables of the 2D Ising model vs temperature, with Onsager's exact solution](figures/observables_vs_T.png)
 
