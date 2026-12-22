@@ -80,6 +80,7 @@ Physics and choices: [`docs/2026-11-20-physics-questions.md`](docs/2026-11-20-ph
 - Analysis and plots of `03_observables_vs_T_L.ipynb` (blocks/jackknife, Onsager curves) are Claude's tooling; the physics stays Alessio's. The analysis uses the cold start: for L = 64, T = 1.0 and 1.5 the hot start stays in a striped state (metastability on the torus, not a bug). Sparse T grid near T_c (2.2, 2.27, 2.35): add points for the peaks.
 
 ## Log
+- 2026-12-22: 🤖 CLAUDE.md: Alessio writes or explains the physics parts, Claude the rest
 - 2026-12-22: CLAUDE.md follows the global Git flow (branch, PR, squash-merge); direct work on main removed.
 - 2026-12-10: quality pass: `src/ tests/ notebooks/` layout, `ising.py` rewritten with explanations (identical trajectories), docstrings with the intuition, README rewritten, roadmap and CLAUDE.md translated to English, explain-back questions; 50 tests pass
 - 2026-11-22: 3D O(2) φ⁴ completed: `phi4.py` (action, local ΔS, Metropolis, overrelaxation, O(2) embedding Wolff, observables incl. helicity modulus and vortex density; numba) + `test_phi4.py` (11 tests: exact Gaussian λ=0, XY λ=∞ vs I1/I0, Wolff = Metropolis, helicity vs finite differences); notebook 11 moved from `later/` and executed: Binder and L·Υ cross within ~0.007 of β_c = 0.4541655 (L = 4-12), U* ≈ 0.38-0.39; scan λ = 1 vs ∞ (χ, Υ, vortices). The O(2)-invariant classifier remains.
